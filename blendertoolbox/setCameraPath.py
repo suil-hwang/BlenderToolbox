@@ -43,7 +43,7 @@ def setCameraPath(
 	camPos = tuple(np.add(camPos, circPos))
 
 	# initialize camera
-	bpy.ops.object.camera_add(location = camPos)
+	bpy.ops.object.camera_add(location = camPos, rotation = (np.pi/2, 0, 0)) # upright, so its Y axis points up
 	OBJ_camera = bpy.context.object
 	OBJ_camera.data.lens = focalLength
 
@@ -55,10 +55,13 @@ def setCameraPath(
 	bpy.ops.object.select_all(action='DESELECT')
 	OBJ_circle.data.path_duration = duration
 
-	# set camera lookAt
-	lookAt = OBJ_camera.constraints.new(type='TRACK_TO')
-	lookAt.target = OBJ_empty
-	lookAt.track_axis = 'TRACK_NEGATIVE_Z'
-	lookAt.up_axis = 'UP_Y'
+	# set camera lookAt: turn around the up axis first, and then tilt towards the target
+	turn = OBJ_camera.constraints.new(type='LOCKED_TRACK')
+	turn.target = OBJ_empty
+	turn.lock_axis = 'LOCK_Y'
+	turn.track_axis = 'TRACK_NEGATIVE_Z'
+	tilt = OBJ_camera.constraints.new(type='DAMPED_TRACK')
+	tilt.target = OBJ_empty
+	tilt.track_axis = 'TRACK_NEGATIVE_Z'
 
 	return OBJ_camera

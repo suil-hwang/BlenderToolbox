@@ -18,7 +18,6 @@ def setMat_texture(mesh, texturePath, meshColor, alpha= 1.0, colorspace_settting
     mat = bpy.data.materials.new('MeshMaterial')
     mesh.data.materials.append(mat)
     mesh.active_material = mat
-    mat.use_nodes = True
     tree = mat.node_tree
 
     # set principled BSDF
@@ -40,7 +39,7 @@ def setMat_texture(mesh, texturePath, meshColor, alpha= 1.0, colorspace_settting
 
     # set color brightness/contrast
     BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-    BCNode.inputs['Bright'].default_value = meshColor.B
+    BCNode.inputs['Brightness'].default_value = meshColor.B
     BCNode.inputs['Contrast'].default_value = meshColor.C
 
     tree.links.new(TI.outputs['Color'], HSVNode.inputs['Color'])

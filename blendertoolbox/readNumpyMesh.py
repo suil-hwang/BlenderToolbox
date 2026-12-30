@@ -44,24 +44,3 @@ def readNumpyMesh(V,F,location,rotation_euler,scale):
     bpy.context.scene.collection.objects.link(mesh_obj)
     bpy.context.view_layer.update()
     return mesh_obj 
-
-    # if vertex_colors is not None: # if specified vertex colors
-    #     # Note: blender use name to reference an object, so I use "Col" here. If we change to another name, we will need to change other parts in the toolbox
-    #     color_layer = mesh.vertex_colors.new(name='Col') 
-    #     idx = 0
-    #     if V.shape[0] != vertex_colors.shape[0]:
-    #         raise ValueError('Error in "readNumpyMesh": vertex colors must have the same length as the number of vertices')
-    #     for vIdx in F.flatten():
-    #         # blender use per-corner color so we loop over each face one-by-one
-    #         color_layer.data[idx].color = (vertex_colors[vIdx,0],vertex_colors[vIdx,1],vertex_colors[vIdx,2], 1.0)
-    #         idx += 1
-
-    # if face_colors is not None:
-    #     color_layer = mesh.vertex_colors.new(name='Col') 
-    #     idx = 0
-    #     if F.shape[0] != face_colors.shape[0]:
-    #         raise ValueError('Error in "readNumpyMesh": face colors must have the same length as the number of faces')
-    #     for ii in range(F.shape[0]):
-    #         color_layer.data[ii*3].color = (face_colors[ii,0],face_colors[ii,1],face_colors[ii,2], 1.0)
-    #         color_layer.data[ii*3+1].color = (face_colors[ii,0],face_colors[ii,1],face_colors[ii,2], 1.0)
-    #         color_layer.data[ii*3+2].color = (face_colors[ii,0],face_colors[ii,1],face_colors[ii,2], 1.0)

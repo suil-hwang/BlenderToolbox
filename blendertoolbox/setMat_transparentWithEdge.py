@@ -15,11 +15,10 @@ import bpy
 from . initColorNode import initColorNode
 
 def setMat_transparentWithEdge(mesh, edgeThickness, edgeColor, meshColor, transparency, transmission):
-	mesh.cycles_visibility.shadow = False
+	mesh.visible_shadow = False
 	mat = bpy.data.materials.new('MeshMaterial')
 	mesh.data.materials.append(mat)
 	mesh.active_material = mat
-	mat.use_nodes = True
 	tree = mat.node_tree
 
 	# color node
@@ -29,15 +28,16 @@ def setMat_transparentWithEdge(mesh, edgeThickness, edgeColor, meshColor, transp
 	# set principled BSDF
 	tree.nodes["Principled BSDF"].inputs['Roughness'].default_value = 0.7
 	tree.nodes["Principled BSDF"].inputs['Metallic'].default_value = 0.0
-	tree.nodes["Principled BSDF"].inputs['Sheen Tint'].default_value = 0
-	tree.nodes["Principled BSDF"].inputs['Transmission'].default_value = transmission
+	tree.nodes["Principled BSDF"].inputs['Sheen Tint'].default_value = [0, 0, 0, 1]
+	tree.nodes["Principled BSDF"].inputs['IOR'].default_value = 1.45
+	tree.nodes["Principled BSDF"].inputs['Transmission Weight'].default_value = transmission
 
 	# init transparent BSDF
 	T = tree.nodes.new('ShaderNodeBsdfTransparent')
 
 	# link to mix
 	MIX = tree.nodes.new('ShaderNodeMixShader')
-	MIX.inputs['Fac'].default_value = transparency
+	MIX.inputs['Factor'].default_value = transparency
 	MIX.location.x -= 200
 	MIX.location.y -= 200
 	tree.links.new(tree.nodes['Principled BSDF'].outputs[0], MIX.inputs[1])
@@ -59,7 +59,7 @@ def setMat_transparentWithEdge(mesh, edgeThickness, edgeColor, meshColor, transp
 	HSVNode.location.y += 200
 	# set color brightness/contrast
 	BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-	BCNode.inputs['Bright'].default_value = edgeColor.B
+	BCNode.inputs['Brightness'].default_value = edgeColor.B
 	BCNode.inputs['Contrast'].default_value = edgeColor.C
 	BCNode.location.x -= 400
 	BCNode.location.y += 200

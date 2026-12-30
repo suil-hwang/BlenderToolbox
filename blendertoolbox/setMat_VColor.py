@@ -17,7 +17,6 @@ def setMat_VColor(mesh, meshVColor):
 	mat = bpy.data.materials.new('MeshMaterial')
 	mesh.data.materials.append(mat)
 	mesh.active_material = mat
-	mat.use_nodes = True
 	tree = mat.node_tree
 
 	# read vertex attribute
@@ -32,7 +31,7 @@ def setMat_VColor(mesh, meshVColor):
 
 	# set color brightness/contrast
 	BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-	BCNode.inputs['Bright'].default_value = meshVColor.B
+	BCNode.inputs['Brightness'].default_value = meshVColor.B
 	BCNode.inputs['Contrast'].default_value = meshVColor.C
 	BCNode.location.x -= 400
 

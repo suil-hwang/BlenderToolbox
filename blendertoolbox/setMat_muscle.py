@@ -18,7 +18,6 @@ def setMat_muscle(mesh, meshColor, fiberShape, bumpStrength = 0.4, wrinkleness =
     mat = bpy.data.materials.new('MeshMaterial')
     mesh.data.materials.append(mat)
     mesh.active_material = mat
-    mat.use_nodes = True
     tree = mat.node_tree
 
     # set principled BSDF
@@ -31,6 +30,7 @@ def setMat_muscle(mesh, meshColor, fiberShape, bumpStrength = 0.4, wrinkleness =
     BUMP.invert = True
     BUMP.inputs[0].default_value = bumpStrength # this controls bump strength
     BUMP.inputs[1].default_value = wrinkleness # (hard to describe) it controls the wrinkle effect
+    BUMP.inputs['Filter Width'].default_value = 1.0
     BUMP.location.x -= 300
 
     VORONOI = tree.nodes.new('ShaderNodeTexVoronoi')
@@ -58,13 +58,15 @@ def setMat_muscle(mesh, meshColor, fiberShape, bumpStrength = 0.4, wrinkleness =
     NOISE.inputs["Scale"].default_value = 15
     NOISE.inputs["Detail"].default_value = 2
 
-    SOFT = tree.nodes.new('ShaderNodeMixRGB')
+    SOFT = tree.nodes.new('ShaderNodeMix')
+    SOFT.data_type = 'RGBA'
     SOFT.blend_type = 'SOFT_LIGHT'
-    SOFT.inputs[0].default_value = 1.0
+    SOFT.inputs['Factor'].default_value = 1.0
 
-    MIX = tree.nodes.new('ShaderNodeMixRGB')
-    MIX.inputs[1].default_value = (80/255., 24/255., 16/255., 1)
-    MIX.inputs[2].default_value = (38/255., 5/255., 2/255., 1)
+    MIX = tree.nodes.new('ShaderNodeMix')
+    MIX.data_type = 'RGBA'
+    MIX.inputs['A'].default_value = (80/255., 24/255., 16/255., 1)
+    MIX.inputs['B'].default_value = (38/255., 5/255., 2/255., 1)
 
     HSV = tree.nodes.new('ShaderNodeHueSaturation')
     HSV.inputs['Saturation'].default_value = meshColor.S
@@ -74,24 +76,24 @@ def setMat_muscle(mesh, meshColor, fiberShape, bumpStrength = 0.4, wrinkleness =
     HSV.location.y += 200
 
     BC = tree.nodes.new('ShaderNodeBrightContrast')
-    BC.inputs['Bright'].default_value = meshColor.B
+    BC.inputs['Brightness'].default_value = meshColor.B
     BC.inputs['Contrast'].default_value = meshColor.C
     BC.location.x -= 600
     BC.location.y += 200
 
     # create all links
     tree.links.new(HSV.outputs['Color'], BC.inputs['Color'])
-    tree.links.new(MIX.outputs[0], HSV.inputs["Color"])
+    tree.links.new(MIX.outputs['Result'], HSV.inputs["Color"])
     tree.links.new(BC.outputs['Color'], PRIN.inputs["Base Color"])
     tree.links.new(BUMP.outputs[0], PRIN.inputs['Normal'])
-    tree.links.new(RAMP_V.outputs[0], BUMP.inputs[2])
-    tree.links.new(RAMP_V.outputs[0], MIX.inputs[0])
-    tree.links.new(SOFT.outputs[0], RAMP_V.inputs[0])
-    tree.links.new(VORONOI.outputs[1], SOFT.inputs[1])
+    tree.links.new(RAMP_V.outputs[0], BUMP.inputs['Height'])
+    tree.links.new(RAMP_V.outputs[0], MIX.inputs['Factor'])
+    tree.links.new(SOFT.outputs['Result'], RAMP_V.inputs[0])
+    tree.links.new(VORONOI.outputs[1], SOFT.inputs['A'])
     tree.links.new(MAP.outputs[0], VORONOI.inputs[0])
     tree.links.new(MAP.outputs[0], NOISE.inputs[0])
     tree.links.new(NOISE.outputs[1], RAMP_N.inputs[0])
-    tree.links.new(RAMP_N.outputs[0], SOFT.inputs[2])
+    tree.links.new(RAMP_N.outputs[0], SOFT.inputs['B'])
     tree.links.new(COORD.outputs[0], MAP.inputs[0])
 
 

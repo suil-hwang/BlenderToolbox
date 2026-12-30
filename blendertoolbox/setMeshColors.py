@@ -42,30 +42,30 @@ def setMeshColors(mesh_obj, C, type = None):
             raise ValueError('Error in "setMeshColors": input color format must be eithe |V|x3 array of vertex colors or |F|x3 array of face colors')
 
     # check input array size
-    if type is 'vertex': # if vertex colors
+    if type == 'vertex': # if vertex colors
         if C.shape[0] != nV:
             raise ValueError('Error in "setMeshColors": vertex colors must have the same length as the number of vertices')
-    elif type is 'face': # if face colors
+    elif type == 'face': # if face colors
         if C.shape[0] != nF:
             raise ValueError('Error in "setMeshColors": face colors must have the same length as the number of faces')
     else:
         raise ValueError('type needs to be either "vertex" or "face" or None')
 
     # assigning vertex colors
-    if type is 'vertex':
-        color_layer = mesh.vertex_colors.new(name='Col') 
+    if type == 'vertex':
+        color_layer = mesh.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER') 
         nF = len(mesh.polygons)
         idx = 0
         for fIdx in range(nF):
             for vIdx in mesh.polygons[fIdx].vertices:
-                color_layer.data[idx].color = (C[vIdx,0],C[vIdx,1],C[vIdx,2], 1.0)
+                color_layer.data[idx].color_srgb = (C[vIdx,0],C[vIdx,1],C[vIdx,2], 1.0)
                 idx += 1
-    elif type is 'face':
-        color_layer = mesh.vertex_colors.new(name='Col') 
+    elif type == 'face':
+        color_layer = mesh.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER') 
         idx = 0
         for fIdx in range(nF):
             for vIdx in mesh.polygons[fIdx].vertices:
-                color_layer.data[idx].color = (C[fIdx,0],C[fIdx,1],C[fIdx,2], 1.0)
+                color_layer.data[idx].color_srgb = (C[fIdx,0],C[fIdx,1],C[fIdx,2], 1.0)
                 idx += 1
     
     return mesh_obj

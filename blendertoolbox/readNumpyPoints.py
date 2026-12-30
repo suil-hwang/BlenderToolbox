@@ -13,6 +13,7 @@
 # limitations under the License.
 import bpy
 import numpy as np
+from . setPointColors import setPointColors
 
 def readNumpyPoints(P,location,rotation_euler,scale,point_colors=None):
     """
@@ -27,10 +28,6 @@ def readNumpyPoints(P,location,rotation_euler,scale,point_colors=None):
 
     Output
     mesh_obj a blender object
-
-    Note
-    We should update this structure (using a mesh to encode point clouds) when the PointCloud data becomes mature.
-
     """
     x = rotation_euler[0] * 1.0 / 180.0 * np.pi 
     y = rotation_euler[1] * 1.0 / 180.0 * np.pi 
@@ -38,7 +35,6 @@ def readNumpyPoints(P,location,rotation_euler,scale,point_colors=None):
     angle = (x,y,z)
 
     mesh = bpy.data.meshes.new(name='numpy point cloud')
-    # F = [np.arange(P.shape[0])] # the face of a point cloud is a single large polygonal face because blender mesh only support face colors 
     mesh.from_pydata(P,[],[])
     mesh.update()
     mesh.validate()
@@ -51,12 +47,6 @@ def readNumpyPoints(P,location,rotation_euler,scale,point_colors=None):
     bpy.data.collections[0].objects.link(mesh_obj)
     bpy.context.view_layer.update()
 
-    # if point_colors is not None: # if specified vertex colors
-    #     # Note: blender use name to reference an object, so I use "Col" here. If we change to another name, we will need to change other parts in the toolbox
-    #     color_layer = mesh.vertex_colors.new(name='Col') 
-    #     if P.shape[0] != point_colors.shape[0]:
-    #         raise ValueError('Error in "readNumpyPoints": point colors must have the same length as the number of points')
-    #     for vIdx in range(P.shape[0]):
-    #         # blender use per-corner color so we loop over each face one-by-one
-    #         color_layer.data[vIdx].color = (point_colors[vIdx,0],point_colors[vIdx,1],point_colors[vIdx,2], 1.0)
+    if point_colors is not None:
+        setPointColors(mesh_obj, np.asarray(point_colors))
     return mesh_obj 

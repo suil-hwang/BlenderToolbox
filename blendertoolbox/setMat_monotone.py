@@ -18,7 +18,6 @@ def setMat_monotone(mesh, meshColor, CList, silhouetteColor, shadowSize):
     mat = bpy.data.materials.new('MeshMaterial')
     mesh.data.materials.append(mat)
     mesh.active_material = mat
-    mat.use_nodes = True
     tree = mat.node_tree
 
     numColor = len(CList) # numColor >= 3
@@ -78,7 +77,7 @@ def setMat_monotone(mesh, meshColor, CList, silhouetteColor, shadowSize):
 
     # main color BC
     mainColor = tree.nodes.new('ShaderNodeBrightContrast')
-    mainColor.inputs['Bright'].default_value = meshColor.B
+    mainColor.inputs['Brightness'].default_value = meshColor.B
     mainColor.inputs['Contrast'].default_value = meshColor.C
     tree.links.new(mainColor_HSV.outputs['Color'], mainColor.inputs['Color'])
 
@@ -100,7 +99,7 @@ def setMat_monotone(mesh, meshColor, CList, silhouetteColor, shadowSize):
     edgeShadow_HSV.inputs['Value'].default_value = silhouetteColor.V
 
     edgeShadow = tree.nodes.new('ShaderNodeBrightContrast')
-    edgeShadow.inputs['Bright'].default_value = silhouetteColor.B
+    edgeShadow.inputs['Brightness'].default_value = silhouetteColor.B
     edgeShadow.inputs['Contrast'].default_value = silhouetteColor.C
     
     tree.links.new(edgeShadow_HSV.outputs['Color'], edgeShadow.inputs['Color'])
@@ -110,18 +109,20 @@ def setMat_monotone(mesh, meshColor, CList, silhouetteColor, shadowSize):
     tree.links.new(diffEnd.outputs['BSDF'], mixEnd.inputs[2])
 
     fresnelEnd = tree.nodes.new('ShaderNodeFresnel')
+    fresnelEnd.inputs['IOR'].default_value = 1.45
     RampEnd = tree.nodes.new('ShaderNodeValToRGB')
     RampEnd.color_ramp.elements[1].position = shadowSize
-    tree.links.new(fresnelEnd.outputs[0], RampEnd.inputs['Fac'])
+    tree.links.new(fresnelEnd.outputs[0], RampEnd.inputs['Factor'])
     tree.links.new(RampEnd.outputs['Color'], mixEnd.inputs[0])
     tree.links.new(addShader.outputs[0], mixEnd.inputs[1])
 
     # add normal to the color
     fresnelNode = tree.nodes.new('ShaderNodeFresnel')
+    fresnelNode.inputs['IOR'].default_value = 1.45
     textureNode = tree.nodes.new('ShaderNodeTexCoord')
     tree.links.new(textureNode.outputs['Normal'], fresnelNode.inputs['Normal'])
     for ii in range(len(RampList)):
-        tree.links.new(fresnelNode.outputs[0], RampList[ii].inputs['Fac'])
+        tree.links.new(fresnelNode.outputs[0], RampList[ii].inputs['Factor'])
 
     # set node location
     for node in tree.nodes:

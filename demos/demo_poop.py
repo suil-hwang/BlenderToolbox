@@ -28,7 +28,7 @@ bpy.ops.object.shade_smooth()
 ## subdivision
 bt.subdivision(mesh, level = 2)
 
-# # set material (TODO: this has some new issue due to new version of Blender)
+# # set material
 poopRGB1 = (0.056, 0.034, 0.007,1)
 poopRGB2 = (0.424, 0.259, 0.182,1)
 noiseScale = 10

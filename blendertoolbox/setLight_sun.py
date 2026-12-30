@@ -21,8 +21,6 @@ def setLight_sun(rotation_euler, strength, shadow_soft_size = 0.05):
 	angle = (x,y,z)
 	bpy.ops.object.light_add(type = 'SUN', rotation = angle)
 	lamp = bpy.data.lights['Sun']
-	lamp.use_nodes = True
-	# lamp.shadow_soft_size = shadow_soft_size # this is for older blender 2.8
 	lamp.angle = shadow_soft_size
 
 	lamp.node_tree.nodes["Emission"].inputs['Strength'].default_value = strength

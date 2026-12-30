@@ -18,5 +18,6 @@ def recalculateNormals(mesh):
     mesh.select_set(True)
     bpy.context.view_layer.objects.active = mesh
     bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.mesh.set_normals_from_faces()
     bpy.ops.object.editmode_toggle()

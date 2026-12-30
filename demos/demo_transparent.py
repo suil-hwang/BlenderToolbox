@@ -28,7 +28,7 @@ bpy.ops.object.shade_smooth()
 ## subdivision
 bt.subdivision(mesh, level = 2)
 
-# # set material (TODO: this has some new issue due to new version of Blender)
+# # set material
 # colorObj(RGBA, H, S, V, Bright, Contrast)
 meshColor = bt.colorObj(bt.coralRed, 0.5, 1.0, 1.0, 0.0, 0.0)
 alpha = 0.2

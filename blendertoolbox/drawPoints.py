@@ -25,7 +25,6 @@ def drawPoints(mesh, \
     mat = bpy.data.materials.new(name="sphereMat")
     sphere.data.materials.append(mat)
     sphere.active_material = mat
-    mat.use_nodes = True
     tree = mat.node_tree
 
     # HSV
@@ -37,7 +36,7 @@ def drawPoints(mesh, \
 
 	# set color brightness/contrast
     BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-    BCNode.inputs['Bright'].default_value = ptColor.B
+    BCNode.inputs['Brightness'].default_value = ptColor.B
     BCNode.inputs['Contrast'].default_value = ptColor.C
 
     tree.links.new(HSVNode.outputs['Color'], BCNode.inputs['Color'])
@@ -63,8 +62,7 @@ def drawPoints(mesh, \
         bpy.data.particles["ParticleSettings"].use_even_distribution = False
         bpy.data.particles["ParticleSettings"].userjit = 1
     else:
-        print('emitType should be either VERT or FACE\n')
-        raise
+        raise ValueError('emitType should be either VERT or FACE')
 
     # show mesh or not (True or False)
     mesh.show_instancer_for_viewport = showMesh

@@ -43,7 +43,7 @@ def vertexScalarToUV(mesh_obj, vertex_scalars, normalize_scalars=True):
 
     for face in mesh.polygons:
         for vIdx, loopIdx in zip(face.vertices, face.loop_indices):
-            uv_layer.data[loopIdx].uv = (C[vIdx], 0)
+            uv_layer.uv[loopIdx].vector = (C[vIdx], 0)
     return mesh_obj
 
 

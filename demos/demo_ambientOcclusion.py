@@ -28,7 +28,7 @@ bpy.ops.object.shade_smooth()
 ## subdivision
 bt.subdivision(mesh, level = 2)
 
-# # set material (TODO: this has some new issue due to new version of Blender)
+# # set material
 distance = 10
 samples = 32
 bt.setMat_ambient_occlusion(mesh, distance, samples)

@@ -17,7 +17,6 @@ def setMat_honey(mesh, meshColor, notTransparency = 0.6):
 	mat = bpy.data.materials.new('MeshMaterial')
 	mesh.data.materials.append(mat)
 	mesh.active_material = mat
-	mat.use_nodes = True
 	tree = mat.node_tree
 
 	# set principled BSDF
@@ -40,7 +39,7 @@ def setMat_honey(mesh, meshColor, notTransparency = 0.6):
 
 	# set color brightness/contrast
 	BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-	BCNode.inputs['Bright'].default_value = meshColor.B
+	BCNode.inputs['Brightness'].default_value = meshColor.B
 	BCNode.inputs['Contrast'].default_value = meshColor.C
 	BCNode.location.x -= 400
 

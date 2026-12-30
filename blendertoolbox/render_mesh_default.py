@@ -13,7 +13,7 @@ from . setLight_ambient import setLight_ambient
 from . shadowThreshold import shadowThreshold
 from . renderImage import renderImage
 
-class colorObj(object):
+class colorObj:
     def __init__(self, RGBA, \
     H = 0.5, S = 1.0, V = 1.0,\
     B = 0.0, C = 0.0):

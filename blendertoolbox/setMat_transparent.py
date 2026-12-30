@@ -18,13 +18,13 @@ def setMat_transparent(mesh, meshColor, alpha, transmission, roughness = 0.7, vi
 	mat = bpy.data.materials.new('MeshMaterial')
 	mesh.data.materials.append(mat)
 	mesh.active_material = mat
-	mat.use_nodes = True
 	tree = mat.node_tree
 
 	# set principled BSDF
 	tree.nodes["Principled BSDF"].inputs['Roughness'].default_value = roughness
 	tree.nodes["Principled BSDF"].inputs['Sheen Tint'].default_value = [0, 0, 0, 1]
 	tree.nodes["Principled BSDF"].inputs['Metallic'].default_value = 0.0
+	tree.nodes["Principled BSDF"].inputs['IOR'].default_value = 1.45
 	tree.nodes["Principled BSDF"].inputs['Transmission Weight'].default_value = transmission
 	tree.nodes["Principled BSDF"].inputs['Alpha'].default_value = alpha
 
@@ -38,7 +38,7 @@ def setMat_transparent(mesh, meshColor, alpha, transmission, roughness = 0.7, vi
 
 	# set color brightness/contrast
 	BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-	BCNode.inputs['Bright'].default_value = meshColor.B
+	BCNode.inputs['Brightness'].default_value = meshColor.B
 	BCNode.inputs['Contrast'].default_value = meshColor.C
 	BCNode.location.x -= 200
 

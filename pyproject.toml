@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blendertoolbox"
+version = "0.0.10"
+description = "Some Blender functions for rendering paper figures"
+authors = [{ name = "Hsueh-Ti Derek Liu", email = "hsuehtil@gmail.com" }]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = "==3.13.*" # bpy 5.3.1 is only available for python 3.13
+classifiers = ["Programming Language :: Python :: 3.13"]
+
+[project.urls]
+Homepage = "https://github.com/HTDerekLiu/BlenderToolbox/"
+
+[tool.setuptools]
+packages = ["blendertoolbox"]

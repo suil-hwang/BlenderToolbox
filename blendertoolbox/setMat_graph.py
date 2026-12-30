@@ -106,7 +106,6 @@ def create_material_from_colorObj(name, colorObj, roughness=0.5):
     This matches the style used in BlenderToolbox's setMat functions.
     """
     mat = bpy.data.materials.new(name=name)
-    mat.use_nodes = True
     tree = mat.node_tree
     
     # Get the Principled BSDF node
@@ -123,7 +122,7 @@ def create_material_from_colorObj(name, colorObj, roughness=0.5):
     
     # Create Brightness/Contrast node
     bc_node = tree.nodes.new('ShaderNodeBrightContrast')
-    bc_node.inputs['Bright'].default_value = colorObj.B
+    bc_node.inputs['Brightness'].default_value = colorObj.B
     bc_node.inputs['Contrast'].default_value = colorObj.C
     bc_node.location = (-200, 300)
     

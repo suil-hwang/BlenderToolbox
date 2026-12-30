@@ -20,7 +20,7 @@ def loadShader(shaderName, mesh):
     # switch to different shader names
     if shaderName == "EeveeToon":
         bpy.context.scene.render.engine = 'BLENDER_EEVEE'
-        bpy.context.scene.render.alpha_mode = 'TRANSPARENT'
+        bpy.context.scene.render.film_transparent = True
         matName = "ToonShade_EV"
         blenderFileName = 'EeveeToon.blend'
     elif shaderName == "ColoredSteel":
@@ -34,7 +34,7 @@ def loadShader(shaderName, mesh):
         blenderFileName = 'UCPWood.blend' # createy by Elbriga
 
     # load shaders to the mesh
-    path = pwd + '/../../shaders/' + blenderFileName + "\\Material\\"
+    path = os.path.join(pwd, '..', 'shaders', blenderFileName, 'Material', '')
     bpy.ops.wm.append(filename=matName, directory=path)
     mat = bpy.data.materials.get(matName)
     mesh.data.materials.append(mat)

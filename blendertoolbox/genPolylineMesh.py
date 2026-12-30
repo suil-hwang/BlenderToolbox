@@ -49,15 +49,11 @@ def genPolylineMesh(mesh, v_list, r, bdColor):
     bm.to_mesh(bdMesh)
     bm.free()
 
-    # bevel with a circle
+    # turn it into a curve
     bpy.ops.object.select_all(action='DESELECT')
     bpy.context.view_layer.objects.active = bdObj
     bdObj.select_set(state=True)
     bpy.ops.object.convert(target='CURVE')
-    bpy.ops.curve.primitive_bezier_circle_add(radius=r, location=(1e5, 1e5, 1e5))
-    circ = bpy.context.object
-    bdObj.data.bevel_object = circ
-    bpy.ops.object.shade_smooth()
 
     # # subdivision
     level = 2
@@ -71,7 +67,6 @@ def genPolylineMesh(mesh, v_list, r, bdColor):
     mat = bpy.data.materials.new('MeshMaterial')
     bdObj.data.materials.append(mat)
     bdObj.active_material = mat
-    mat.use_nodes = True
     tree = mat.node_tree
 
     # init color node
@@ -79,5 +74,5 @@ def genPolylineMesh(mesh, v_list, r, bdColor):
 
     # set principled BSDF
     tree.nodes["Principled BSDF"].inputs['Roughness'].default_value = 0.7
-    tree.nodes["Principled BSDF"].inputs['Sheen Tint'].default_value = 0
+    tree.nodes["Principled BSDF"].inputs['Sheen Tint'].default_value = [0, 0, 0, 1]
     tree.links.new(BCNode.outputs['Color'], tree.nodes['Principled BSDF'].inputs['Base Color'])

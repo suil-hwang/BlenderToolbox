@@ -37,19 +37,3 @@ def setPointColors(mesh_obj, C):
         color_layer.data[ii].color = (C[ii,0],C[ii,1],C[ii,2], 1.0)
     
     return mesh_obj
-
-
-# RIP for Blender before 3.2 Alpha
-# if nF != 1:
-#     raise ValueError('Error in "setPointColors": please switch to "readNumpyPoints" to read the input point cloud')
-
-# # assigning vertex colors
-# color_layer = mesh.vertex_colors.new(name='Col') 
-# idx = 0
-# for fIdx in range(nF):
-#     for vIdx in mesh.polygons[fIdx].vertices:
-#         color_layer.data[idx].color = (C[vIdx,0],C[vIdx,1],C[vIdx,2], 1.0)
-#         idx += 1
-
-
-

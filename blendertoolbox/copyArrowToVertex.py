@@ -23,7 +23,7 @@ def copyArrowToVertex(mesh, tmpArrow, VIdx, VNs = None):
         print("copy progress " + str(ii) + "/" + str(len(VIdx)))
         v = VIdx[ii]
         pos = mesh.matrix_world @ mesh.data.vertices[v].co
-        bpy.ops.object.duplicate({"object" : tmpArrow}, linked=True)
+        bpy.ops.object.duplicate(linked=True)
         objCopy = bpy.context.object
         objCopy.location = pos
 

@@ -43,4 +43,7 @@ def drawLines(p1List, p2List, r, colorList = None):
             mat = bpy.data.materials.new('MeshMaterial')
             bpy.context.object.data.materials.append(mat)
             bpy.context.object.active_material = mat
-            mat.diffuse_color = colorList[ii,:]
+            mat.diffuse_color = colorList[ii,:] # color in the viewport
+            PRIN = mat.node_tree.nodes["Principled BSDF"]
+            PRIN.inputs['Base Color'].default_value = colorList[ii,:] # color in the rendering
+            PRIN.inputs['Specular IOR Level'].default_value = 0

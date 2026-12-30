@@ -22,7 +22,7 @@ def initColorNode(tree, color, xloc = [200,400], yloc = [0,0]):
     HSV.location.x -= xloc[0]
     HSV.location.y -= yloc[0]
     BS = tree.nodes.new('ShaderNodeBrightContrast')
-    BS.inputs['Bright'].default_value = color.B
+    BS.inputs['Brightness'].default_value = color.B
     BS.inputs['Contrast'].default_value = color.C
     BS.location.x -= xloc[1]
     BS.location.y -= yloc[1]

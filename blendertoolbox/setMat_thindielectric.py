@@ -40,7 +40,6 @@ def setMat_thindielectric(mesh, meshColor, eta=1.5, roughness=0.0):
     mat = bpy.data.materials.new('ThinDielectricMaterial')
     mesh.data.materials.append(mat)
     mesh.active_material = mat
-    mat.use_nodes = True
     tree = mat.node_tree
     
     # Clear default nodes
@@ -57,7 +56,7 @@ def setMat_thindielectric(mesh, meshColor, eta=1.5, roughness=0.0):
     fresnel.location = (-200, 100)
     
     # Create Glossy BSDF for specular reflection
-    glossy = tree.nodes.new('ShaderNodeBsdfGlossy')
+    glossy = tree.nodes.new('ShaderNodeBsdfAnisotropic')
     glossy.inputs['Roughness'].default_value = roughness
     glossy.location = (-200, -100)
     
@@ -77,7 +76,7 @@ def setMat_thindielectric(mesh, meshColor, eta=1.5, roughness=0.0):
     
     # Brightness/Contrast node
     bc = tree.nodes.new('ShaderNodeBrightContrast')
-    bc.inputs['Bright'].default_value = meshColor.B
+    bc.inputs['Brightness'].default_value = meshColor.B
     bc.inputs['Contrast'].default_value = meshColor.C
     bc.location = (-400, -100)
     
@@ -91,7 +90,7 @@ def setMat_thindielectric(mesh, meshColor, eta=1.5, roughness=0.0):
     mix.location = (200, 0)
     
     # Connect: Fresnel controls mix (0 = transmission, 1 = reflection)
-    tree.links.new(fresnel.outputs['Fac'], mix.inputs['Fac'])
+    tree.links.new(fresnel.outputs['Factor'], mix.inputs['Factor'])
     tree.links.new(transparent.outputs['BSDF'], mix.inputs[1])  # First shader (transmission)
     tree.links.new(glossy.outputs['BSDF'], mix.inputs[2])       # Second shader (reflection)
     

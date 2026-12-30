@@ -19,13 +19,12 @@ def setMat_balloon(mesh, meshColor, AOStrength = 0.0):
 	mat = bpy.data.materials.new('MeshMaterial')
 	mesh.data.materials.append(mat)
 	mesh.active_material = mat
-	mat.use_nodes = True
 	tree = mat.node_tree
 
 	# set principled BSDF
 	tree.nodes["Principled BSDF"].inputs['Specular IOR Level'].default_value = 0.5
 	tree.nodes["Principled BSDF"].inputs['Roughness'].default_value = 0.3
-	tree.nodes["Principled BSDF"].inputs['Sheen Tint'].default_value = [0.5, 0.5, 0.5, 1] # expects a sequence now
+	tree.nodes["Principled BSDF"].inputs['Sheen Tint'].default_value = [0.5, 0.5, 0.5, 1]
 	tree.nodes["Principled BSDF"].inputs['Coat Roughness'].default_value = 0.3
 	tree.nodes["Principled BSDF"].inputs['Coat Weight'].default_value = 1
 
@@ -33,8 +32,10 @@ def setMat_balloon(mesh, meshColor, AOStrength = 0.0):
 	tree.nodes.new('ShaderNodeAmbientOcclusion')
 	tree.nodes.new('ShaderNodeGamma')
 
-	MIXRGB = tree.nodes.new('ShaderNodeMixRGB')
+	MIXRGB = tree.nodes.new('ShaderNodeMix')
+	MIXRGB.data_type = 'RGBA'
 	MIXRGB.blend_type = 'MULTIPLY'
+	MIXRGB.inputs['Factor'].default_value = 0.5
 	tree.nodes["Gamma"].inputs["Gamma"].default_value = AOStrength
 	tree.nodes["Ambient Occlusion"].inputs["Distance"].default_value = 10.0
 	tree.nodes["Gamma"].location.x -= 600
@@ -49,7 +50,7 @@ def setMat_balloon(mesh, meshColor, AOStrength = 0.0):
 
 	# set color brightness/contrast
 	BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-	BCNode.inputs['Bright'].default_value = meshColor.B
+	BCNode.inputs['Brightness'].default_value = meshColor.B
 	BCNode.inputs['Contrast'].default_value = meshColor.C
 	BCNode.location.x -= 400
 
@@ -57,10 +58,10 @@ def setMat_balloon(mesh, meshColor, AOStrength = 0.0):
 	tree.links.new(HSVNode.outputs['Color'], BCNode.inputs['Color'])
 	tree.links.new(BCNode.outputs['Color'], tree.nodes['Ambient Occlusion'].inputs['Color'])
 
-	tree.links.new(tree.nodes["Ambient Occlusion"].outputs['Color'], MIXRGB.inputs['Color1'])
+	tree.links.new(tree.nodes["Ambient Occlusion"].outputs['Color'], MIXRGB.inputs['A'])
 	tree.links.new(tree.nodes["Ambient Occlusion"].outputs['AO'], tree.nodes['Gamma'].inputs['Color'])
-	tree.links.new(tree.nodes["Gamma"].outputs['Color'], MIXRGB.inputs['Color2'])
-	tree.links.new(MIXRGB.outputs['Color'], tree.nodes['Principled BSDF'].inputs['Base Color'])
+	tree.links.new(tree.nodes["Gamma"].outputs['Color'], MIXRGB.inputs['B'])
+	tree.links.new(MIXRGB.outputs['Result'], tree.nodes['Principled BSDF'].inputs['Base Color'])
 
 
 	# add transparent
@@ -82,8 +83,8 @@ def setMat_balloon(mesh, meshColor, AOStrength = 0.0):
 	tree.links.new(LAY.outputs[1], MIX.inputs[0])
 	tree.links.new(MIX2.outputs[0], MIX.inputs[1])
 
-	tree.links.new(MIXRGB.outputs['Color'], TRAN.inputs[0])
-	tree.links.new(MIXRGB.outputs['Color'], DIF.inputs[0])
+	tree.links.new(MIXRGB.outputs['Result'], TRAN.inputs[0])
+	tree.links.new(MIXRGB.outputs['Result'], DIF.inputs[0])
 
 	tree.links.new(MIX.outputs[0], tree.nodes['Material Output'].inputs['Surface'])
 

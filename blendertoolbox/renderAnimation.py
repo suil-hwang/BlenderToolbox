@@ -14,7 +14,8 @@
 import bpy
 
 def renderAnimation(outputFolder, camera, duration):
-    bpy.data.scenes['Scene'].render.filepath = outputFolder
+    # blender reads {...} in an output path as a template, {{ and }} are plain braces
+    bpy.data.scenes['Scene'].render.filepath = outputFolder.replace('{', '{{').replace('}', '}}')
     bpy.data.scenes['Scene'].camera = camera
     bpy.data.scenes['Scene'].frame_end = duration
     bpy.ops.render.render(animation = True)

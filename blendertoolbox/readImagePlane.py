@@ -36,7 +36,6 @@ def readImagePlane(imagePath, location, rotation_euler, radius, brightness):
 	mat = bpy.data.materials.new('MeshMaterial')
 	mesh.data.materials.append(mat)
 	mesh.active_material = mat
-	mat.use_nodes = True
 	tree = mat.node_tree
 
 	TI = tree.nodes.new('ShaderNodeTexImage')

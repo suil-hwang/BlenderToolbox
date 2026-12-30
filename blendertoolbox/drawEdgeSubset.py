@@ -22,7 +22,10 @@ def drawEdgeSubset(mesh, E, r, edgeColor):
     mat = bpy.data.materials.new('MeshMaterial')
     cylinder.data.materials.append(mat)
     cylinder.active_material = mat
-    mat.diffuse_color = edgeColor
+    mat.diffuse_color = edgeColor # color in the viewport
+    PRIN = mat.node_tree.nodes["Principled BSDF"]
+    PRIN.inputs['Base Color'].default_value = edgeColor # color in the rendering
+    PRIN.inputs['Specular IOR Level'].default_value = 0
 
     for ii in range(E.shape[0]): 
         p1Idx = E[ii,0]

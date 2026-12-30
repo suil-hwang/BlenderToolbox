@@ -16,20 +16,18 @@ import numpy as np
 import math
 import mathutils
 
-# TODO: for some reasons, I cannot use python to link face area to scale the arrows
 def createScaledVectorFieldMesh(mesh, P, PN, thickness, length, per_vector_scales):
+    per_vector_scales = np.reshape(per_vector_scales, len(per_vector_scales))
 
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(0, 0, 1))
-    arrow_obj = bpy.data.objects[-1]
+    arrow_obj = bpy.context.object
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR', center = 'MEDIAN') # set the object origin to the bottom
     bpy.ops.object.editmode_toggle()
     arrow_bmesh = bmesh.from_edit_mesh(arrow_obj.data)
-    vertices= [v for v in arrow_bmesh.verts]
-    for v in vertices:
-        if v.index == 81: # 81 is the vertex index for the top UV sphere
-            bpy.ops.mesh.select_all(action = 'DESELECT')
-            v.select = True
-            bpy.ops.transform.translate(value = (0,0,1),constraint_axis = (False, False, True),orient_type = 'GLOBAL',use_proportional_edit=True, proportional_edit_falloff='LINEAR')
+    top = max(arrow_bmesh.verts, key = lambda v: v.co.z) # the top vertex of the UV sphere
+    bpy.ops.mesh.select_all(action = 'DESELECT')
+    top.select = True
+    bpy.ops.transform.translate(value = (0,0,1),constraint_axis = (False, False, True),orient_type = 'GLOBAL',use_proportional_edit=True, proportional_edit_falloff='LINEAR')
     bpy.ops.object.editmode_toggle()
     arrow_obj.location = (1e5,1e5,1e5) # move it out of the scene
     bpy.ops.object.shade_smooth()
@@ -37,7 +35,10 @@ def createScaledVectorFieldMesh(mesh, P, PN, thickness, length, per_vector_scale
     mat = bpy.data.materials.new('MeshMaterial')
     arrow_obj.data.materials.append(mat)
     arrow_obj.active_material = mat
-    mat.diffuse_color = (1,1,1,1)
+    mat.diffuse_color = (1,1,1,1) # color in the viewport
+    PRIN = mat.node_tree.nodes["Principled BSDF"]
+    PRIN.inputs['Base Color'].default_value = (1,1,1,1) # color in the rendering
+    PRIN.inputs['Specular IOR Level'].default_value = 0
 
     for ii in range(P.shape[0]): 
         p1_ref = mathutils.Vector((P[ii,0], P[ii,1], P[ii,2]))

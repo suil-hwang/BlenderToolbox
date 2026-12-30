@@ -28,7 +28,7 @@ bpy.ops.object.shade_smooth()
 ## subdivision
 bt.subdivision(mesh, level = 2)
 
-# # set material (TODO: this has some new issue due to new version of Blender)
+# # set material
 # colorObj(RGBA, H, S, V, Bright, Contrast)
 noiseScale = 80
 stoneRGBA = (199/255.0,175/255.0,147/255.0,255/255.0) 

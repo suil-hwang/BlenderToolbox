@@ -17,7 +17,6 @@ def setMat_poop(mesh, poopRGB1, poopRGB2, noiseScale, noiseDetail, noiseDistorti
     mat = bpy.data.materials.new('MeshMaterial')
     mesh.data.materials.append(mat)
     mesh.active_material = mat
-    mat.use_nodes = True
     tree = mat.node_tree
 
     TN = tree.nodes.new('ShaderNodeTexNoise')
@@ -45,7 +44,7 @@ def setMat_poop(mesh, poopRGB1, poopRGB2, noiseScale, noiseDetail, noiseDistorti
     PRIN.inputs["Specular IOR Level"].default_value = 0
     tree.links.new(CR2.outputs[0], PRIN.inputs[0])
 
-    GLO = tree.nodes.new('ShaderNodeBsdfGlossy')
+    GLO = tree.nodes.new('ShaderNodeBsdfAnisotropic')
     GLO.inputs['Color'].default_value = poopRGB1
     GLO.inputs['Roughness'].default_value = 0.117
 
@@ -55,4 +54,13 @@ def setMat_poop(mesh, poopRGB1, poopRGB2, noiseScale, noiseDetail, noiseDistorti
     tree.links.new(GLO.outputs[0], MIX.inputs[2])
 
     tree.links.new(MIX.outputs[0], tree.nodes['Material Output'].inputs['Surface'])
-    tree.links.new(MUL.outputs[0], tree.nodes['Material Output'].inputs['Displacement'])
+
+    # use the noise as bumps
+    BUMP = tree.nodes.new('ShaderNodeBump')
+    BUMP.inputs['Distance'].default_value = 1.0
+    BUMP.inputs['Filter Width'].default_value = 1.0
+    BUMP.location.x -= 300
+    mat.cycles.use_bump_map_correction = False
+    tree.links.new(MUL.outputs[0], BUMP.inputs['Height'])
+    tree.links.new(BUMP.outputs['Normal'], PRIN.inputs['Normal'])
+    tree.links.new(BUMP.outputs['Normal'], GLO.inputs['Normal'])

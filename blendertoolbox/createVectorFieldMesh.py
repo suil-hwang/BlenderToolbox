@@ -15,27 +15,24 @@ import bpy, bmesh
 import numpy as np
 import math
 
-# TODO: for some reasons, I cannot use python to link face area to scale the arrows
 def createVectorFieldMesh(P, PN, thickness, length, location, rotation, scale):
     # create a reference arroa mesh
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(0, 0, 1))
-    arrow_obj = bpy.data.objects[-1]
+    arrow_obj = bpy.context.object
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR', center = 'MEDIAN') # set the object origin to the bottom
     bpy.ops.object.editmode_toggle()
     arrow_bmesh = bmesh.from_edit_mesh(arrow_obj.data)
-    vertices= [v for v in arrow_bmesh.verts]
-    for v in vertices:
-        if v.index == 81: # 81 is the vertex index for the top UV sphere
-            bpy.ops.mesh.select_all(action = 'DESELECT')
-            v.select = True
-            bpy.ops.transform.translate(value = (0,0,1),constraint_axis = (False, False, True),orient_type = 'GLOBAL',use_proportional_edit=True, proportional_edit_falloff='LINEAR')
+    top = max(arrow_bmesh.verts, key = lambda v: v.co.z) # the top vertex of the UV sphere
+    bpy.ops.mesh.select_all(action = 'DESELECT')
+    top.select = True
+    bpy.ops.transform.translate(value = (0,0,1),constraint_axis = (False, False, True),orient_type = 'GLOBAL',use_proportional_edit=True, proportional_edit_falloff='LINEAR')
     bpy.ops.object.editmode_toggle()
     # arrow_obj.scale = arrow_scale # scale it so that it looks more like an needle
     arrow_obj.location = (1e5,1e5,1e5) # move it out of the scene
     bpy.ops.object.shade_smooth()
 
     # create a triangle mesh for point cloud (V,F)
-    x = np.random.rand(PN.shape[0],3)
+    x = np.eye(3)[np.argmin(np.abs(PN), axis=1)] # for each vector, the axis that is least parallel to it
     PN_normalized = PN / np.sqrt(np.sum(PN*PN,1))[:,None]
     x -= np.sum(x*PN_normalized,1)[:,None] * PN_normalized 
     x = x / np.sqrt(np.sum(x*x, 1))[:,None] * 1e-4
@@ -67,7 +64,6 @@ def createVectorFieldMesh(P, PN, thickness, length, location, rotation, scale):
     MOD = P_mesh.modifiers[-1]
     name = "GeometryNodeTree"
     group = bpy.data.node_groups.new(name, "GeometryNodeTree")
-    # group.inputs.new('NodeSocketGeometry', name)
     #### To add a new socket
     # Taken from here
     # https://blender.stackexchange.com/questions/305827/add-or-remove-item-socket-in-nodetree-node-group-new-items-tree-blende
@@ -90,30 +86,12 @@ def createVectorFieldMesh(P, PN, thickness, length, location, rotation, scale):
     NORMAL.location.x = -800
     NORMAL.location.y = -200
 
-    FA = group.nodes.new("GeometryNodeInputMeshFaceArea")
-    FA.location.x = -800
-    FA.location.y = -400
-
-    # this is for versions before 3.4
-    # TRANS = group.nodes.new("GeometryNodeAttributeTransfer")
-
-    # this is for versions after 3.4
     SNS = group.nodes.new("GeometryNodeSampleNearestSurface")
     SNS.data_type = "FLOAT_VECTOR"
     SNS.location.x = -600
     SNS.location.y = -200
     
-    # TRANS_AREA = group.nodes.new("GeometryNodeAttributeTransfer")
-    # # TRANS_AREA.data_type = "FLOAT"
-    # TRANS_AREA.location.x = -600
-    # TRANS_AREA.location.y = -400
-
-    SQRT = group.nodes.new("ShaderNodeMath")
-    SQRT.operation = "SQRT"
-    SQRT.location.x = -400
-    SQRT.location.y = -400
-
-    ALIGN = group.nodes.new("FunctionNodeAlignEulerToVector")
+    ALIGN = group.nodes.new("FunctionNodeAlignRotationToVector")
     ALIGN.axis = "Z"
     ALIGN.location.x = -400
     ALIGN.location.y = -200
@@ -129,24 +107,19 @@ def createVectorFieldMesh(P, PN, thickness, length, location, rotation, scale):
     MESH2PTS.location.x = -150
 
     OBJ = group.nodes.new("GeometryNodeObjectInfo")
-    OBJ.inputs[0].default_value = arrow_obj
+    OBJ.inputs['Object'].default_value = arrow_obj
     # OBJ.transform_space = "RELATIVE"
     OBJ.location.x = -150
     OBJ.location.y = -200
 
-    group.links.new(IN.outputs[0], MESH2PTS.inputs[0])
-    group.links.new(IN.outputs[0], SNS.inputs[0])
-    group.links.new(NORMAL.outputs[0], SNS.inputs[3])
-    group.links.new(SNS.outputs[2], ALIGN.inputs[2])
+    group.links.new(IN.outputs[0], MESH2PTS.inputs['Mesh'])
+    group.links.new(IN.outputs[0], SNS.inputs['Mesh'])
+    group.links.new(NORMAL.outputs['Normal'], SNS.inputs['Value'])
+    group.links.new(SNS.outputs['Value'], ALIGN.inputs['Vector'])
 
-    # ### group.links.new(IN.outputs[0], TRANS_AREA.inputs[0])
-    # group.links.new(FA.outputs["Area"], TRANS_AREA.inputs["Attribute"])
-    
-    # group.links.new(TRANS_AREA.outputs[0], SQRT.inputs[0])
-    # ### group.links.new(SQRT.outputs[0], IN2PTS.inputs[6])
-    group.links.new(ALIGN.outputs[0], IN2PTS.inputs[5])
-    group.links.new(MESH2PTS.outputs[0], IN2PTS.inputs[0])
-    group.links.new(OBJ.outputs[3], IN2PTS.inputs[2])
+    group.links.new(ALIGN.outputs['Rotation'], IN2PTS.inputs['Rotation'])
+    group.links.new(MESH2PTS.outputs['Points'], IN2PTS.inputs['Points'])
+    group.links.new(OBJ.outputs['Geometry'], IN2PTS.inputs['Instance'])
     group.links.new(IN2PTS.outputs[0], OUT.inputs[0])
 
 

@@ -32,7 +32,7 @@ bpy.ops.object.shade_smooth()
 ## subdivision
 bt.subdivision(mesh, level = 2)
 
-# # set material (TODO: this has some new issue due to new version of Blender)
+# # set material
 meshVColor = bt.colorObj([], 0.5, 1.0, 1.0, 0.0, 0.0)
 bt.setMat_VColor(mesh, meshVColor)
 

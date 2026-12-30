@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
-from mathutils import Vector
 
 def setMat_pointCloud(mesh, \
                 meshColor, \
@@ -20,7 +19,6 @@ def setMat_pointCloud(mesh, \
                 AOStrength = 0.0): 
     # set the material of the point cloud (single color here)
     mat = bpy.data.materials.new('MeshMaterial')
-    mat.use_nodes = True
     tree = mat.node_tree
 
     # set principled BSDF
@@ -30,8 +28,10 @@ def setMat_pointCloud(mesh, \
     # add Ambient Occlusion
     tree.nodes.new('ShaderNodeAmbientOcclusion')
     tree.nodes.new('ShaderNodeGamma')
-    MIXRGB = tree.nodes.new('ShaderNodeMixRGB')
+    MIXRGB = tree.nodes.new('ShaderNodeMix')
+    MIXRGB.data_type = 'RGBA'
     MIXRGB.blend_type = 'MULTIPLY'
+    MIXRGB.inputs['Factor'].default_value = 0.5
     tree.nodes["Gamma"].inputs["Gamma"].default_value = AOStrength
     tree.nodes["Ambient Occlusion"].inputs["Distance"].default_value = 10.0
     tree.nodes["Gamma"].location.x -= 600
@@ -46,25 +46,24 @@ def setMat_pointCloud(mesh, \
 
     # set color brightness/contrast
     BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-    BCNode.inputs['Bright'].default_value = meshColor.B
+    BCNode.inputs['Brightness'].default_value = meshColor.B
     BCNode.inputs['Contrast'].default_value = meshColor.C
     BCNode.location.x -= 400
 
     # link all the nodes
     tree.links.new(HSVNode.outputs['Color'], BCNode.inputs['Color'])
     tree.links.new(BCNode.outputs['Color'], tree.nodes['Ambient Occlusion'].inputs['Color'])
-    tree.links.new(tree.nodes["Ambient Occlusion"].outputs['Color'], MIXRGB.inputs['Color1'])
+    tree.links.new(tree.nodes["Ambient Occlusion"].outputs['Color'], MIXRGB.inputs['A'])
     tree.links.new(tree.nodes["Ambient Occlusion"].outputs['AO'], tree.nodes['Gamma'].inputs['Color'])
-    tree.links.new(tree.nodes["Gamma"].outputs['Color'], MIXRGB.inputs['Color2'])
-    tree.links.new(MIXRGB.outputs['Color'], tree.nodes['Principled BSDF'].inputs['Base Color'])
+    tree.links.new(tree.nodes["Gamma"].outputs['Color'], MIXRGB.inputs['B'])
+    tree.links.new(MIXRGB.outputs['Result'], tree.nodes['Principled BSDF'].inputs['Base Color'])
 
     # turn a mesh into point cloud using geometry node
     mesh.select_set(True)
     bpy.context.view_layer.objects.active = mesh
 
-    bpy.ops.object.modifier_add(type='NODES')
     bpy.ops.node.new_geometry_nodes_modifier()
-    tree = mesh.modifiers[-1].node_group
+    tree = mesh.modifiers.active.node_group
 
     IN = tree.nodes['Group Input']
     OUT = tree.nodes['Group Output']

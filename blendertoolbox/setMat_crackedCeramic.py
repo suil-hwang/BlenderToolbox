@@ -18,19 +18,18 @@ def setMat_crackedCeramic(mesh, meshColor, crackScale, crackDisp):
     mat = bpy.data.materials.new('MeshMaterial')
     mesh.data.materials.append(mat)
     mesh.active_material = mat
-    mat.use_nodes = True
     tree = mat.node_tree
 
     # init color node
     C = initColorNode(tree, meshColor)
 
-    GLO = tree.nodes.new('ShaderNodeBsdfGlossy')
+    GLO = tree.nodes.new('ShaderNodeBsdfAnisotropic')
     GLO.inputs['Roughness'].default_value = 0.316
     DIF = tree.nodes.new('ShaderNodeBsdfDiffuse')
     tree.links.new(C.outputs['Color'], DIF.inputs['Color'])
 
     MIXS = tree.nodes.new('ShaderNodeMixShader')
-    MIXS.inputs['Fac'].default_value = 0.327
+    MIXS.inputs['Factor'].default_value = 0.327
     tree.links.new(DIF.outputs['BSDF'], MIXS.inputs[1])
     tree.links.new(GLO.outputs['BSDF'], MIXS.inputs[2])
 
@@ -44,7 +43,13 @@ def setMat_crackedCeramic(mesh, meshColor, crackScale, crackDisp):
     DISP.inputs[2].default_value = crackDisp
     DISP.location.x -= 400
     DISP.location.y -= 200
-    tree.links.new(VOR.outputs['Fac'], DISP.inputs['Height'])
+    SQR = tree.nodes.new('ShaderNodeMath') # the squared distance gives round cells
+    SQR.operation = 'POWER'
+    SQR.inputs[1].default_value = 2.0
+    SQR.location.x -= 300
+    SQR.location.y -= 200
+    tree.links.new(VOR.outputs['Distance'], SQR.inputs[0])
+    tree.links.new(SQR.outputs[0], DISP.inputs['Height'])
     
     tree.links.new(MIXS.outputs[0], tree.nodes['Material Output'].inputs['Surface'])
     tree.links.new(DISP.outputs[0], tree.nodes['Material Output'].inputs['Displacement'])

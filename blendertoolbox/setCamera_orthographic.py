@@ -21,7 +21,7 @@ def setCamera_orthographic(camLocation, lookAtLocation, top, bottom, left, right
   assert(abs(left-right)>0)
   assert(abs(top-bottom)>0)
   aspectRatio = abs(right - left)*1.0 / abs(top - bottom)
-  bpy.context.scene.render.resolution_y = bpy.context.scene.render.resolution_x / aspectRatio
+  bpy.context.scene.render.resolution_y = int(round(bpy.context.scene.render.resolution_x / aspectRatio))
 
   bpy.ops.object.camera_add(location = camLocation)
   cam = bpy.context.object

@@ -14,14 +14,33 @@
 import bpy
 
 def shadowThreshold(alphaThreshold, interpolationMode = 'CARDINAL'):
-    bpy.context.scene.use_nodes = True
-    tree = bpy.context.scene.node_tree
-    RAMP = tree.nodes.new('CompositorNodeValToRGB')
+    # a compositor effect: its input is the rendered image and its output is the final image
+    tree = bpy.data.node_groups.new('Shadow Threshold', 'CompositorNodeTree')
+    tree.interface.new_socket(name='Image', in_out='INPUT', socket_type='NodeSocketColor')
+    tree.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+
+    RAMP = tree.nodes.new('ShaderNodeValToRGB')
     RAMP.color_ramp.elements[0].color[3] = 0
     RAMP.color_ramp.elements[0].position = alphaThreshold
     RAMP.color_ramp.interpolation = interpolationMode
 
-    REND = tree.nodes["Render Layers"]
-    OUT = tree.nodes["Composite"]
-    tree.links.new(REND.outputs[1], RAMP.inputs[0])
-    tree.links.new(RAMP.outputs[1], OUT.inputs[1])
+    REND = tree.nodes.new('NodeGroupInput')
+    REND.location.x -= 400
+    SEP = tree.nodes.new('CompositorNodeSeparateColor')
+    SEP.location.x -= 200
+    ALPHA = tree.nodes.new('CompositorNodeSetAlpha')
+    ALPHA.inputs['Type'].default_value = 'Replace Alpha'
+    ALPHA.location.x += 300
+    OUT = tree.nodes.new('NodeGroupOutput')
+    OUT.location.x += 500
+    tree.links.new(REND.outputs['Image'], SEP.inputs['Image'])
+    tree.links.new(SEP.outputs['Alpha'], RAMP.inputs[0])
+    tree.links.new(REND.outputs['Image'], ALPHA.inputs['Image'])
+    tree.links.new(RAMP.outputs['Alpha'], ALPHA.inputs['Alpha'])
+    tree.links.new(ALPHA.outputs['Image'], OUT.inputs['Image'])
+
+    # calling this function again replaces the previous threshold
+    effects = bpy.context.scene.compositor_effects
+    effect = effects.get('Shadow Threshold') or effects.new('Shadow Threshold')
+    effect.node_group = tree
+    bpy.context.scene.render.compositor_device = 'CPU' # the GPU compositor cannot render images larger than 8192 pixels

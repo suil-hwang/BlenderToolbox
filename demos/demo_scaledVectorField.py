@@ -6,9 +6,6 @@ import bpy
 import os
 import numpy as np
 
-###
-# After blender 3.4 this function requires some changes to update the API of Transfer Attribute nodes. Will do it later.
-###
 outputPath = os.path.abspath('./demo_scaledVectorField.png') # make it abs path for windows
 
 ## initialize blender
@@ -29,7 +26,7 @@ bt.setMat_plastic(mesh, meshColor)
 ## read vector fields 
 P = np.loadtxt("../meshes/fat_dragon_source_locations.txt") # Nx3 array of vector source locations
 P_vec = np.loadtxt("../meshes/fat_dragon_vectors.txt") # Nx3 array of vector directions
-per_vector_scales = np.random.rand(P.shape[0]) # random scaling per vector
+per_vector_scales = np.random.default_rng().random(P.shape[0]) # random scaling per vector
 
 # subsample vectors, otherwise it will be too slow
 P = P[::10, :]

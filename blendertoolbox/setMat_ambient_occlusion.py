@@ -17,7 +17,6 @@ def setMat_ambient_occlusion(mesh, distance = 10.0, samples = 16):
 	mat = bpy.data.materials.new('MeshMaterial')
 	mesh.data.materials.append(mat)
 	mesh.active_material = mat
-	mat.use_nodes = True
 	tree = mat.node_tree
 
 	# set principled BSDF

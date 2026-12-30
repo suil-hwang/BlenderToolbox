@@ -45,10 +45,10 @@ def setMeshScalars(mesh_obj, C, color_map_name = 'default', type = None, cmin=No
             raise ValueError('Error in "setMeshScalars": input scalar format must be eithe (|V|,) array of vertex scalars or (|F|,) array of face scalars')
 
     # check input array size
-    if type is 'vertex': # if vertex colors
+    if type == 'vertex': # if vertex colors
         if C.shape[0] != nV:
             raise ValueError('Error in "setMeshScalars": vertex scalar must have the same length as the number of vertices')
-    elif type is 'face': # if face colors
+    elif type == 'face': # if face colors
         if C.shape[0] != nF:
             raise ValueError('Error in "setMeshScalars": face scalar must have the same length as the number of faces')
     else:
@@ -58,20 +58,20 @@ def setMeshScalars(mesh_obj, C, color_map_name = 'default', type = None, cmin=No
     C_RGB = colorMap(C, color_map_name, cmin=cmin, cmax=cmax)
 
     # assigning vertex colors
-    if type is 'vertex':
-        color_layer = mesh.vertex_colors.new(name='Col') 
+    if type == 'vertex':
+        color_layer = mesh.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER') 
         nF = len(mesh.polygons)
         idx = 0
         for fIdx in range(nF):
             for vIdx in mesh.polygons[fIdx].vertices:
-                color_layer.data[idx].color = (C_RGB[vIdx,0],C_RGB[vIdx,1],C_RGB[vIdx,2], 1.0)
+                color_layer.data[idx].color_srgb = (C_RGB[vIdx,0],C_RGB[vIdx,1],C_RGB[vIdx,2], 1.0)
                 idx += 1
-    elif type is 'face':
-        color_layer = mesh.vertex_colors.new(name='Col') 
+    elif type == 'face':
+        color_layer = mesh.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER') 
         idx = 0
         for fIdx in range(nF):
             for vIdx in mesh.polygons[fIdx].vertices:
-                color_layer.data[idx].color = (C_RGB[fIdx,0],C_RGB[fIdx,1],C_RGB[fIdx,2], 1.0)
+                color_layer.data[idx].color_srgb = (C_RGB[fIdx,0],C_RGB[fIdx,1],C_RGB[fIdx,2], 1.0)
                 idx += 1
     
     return mesh_obj

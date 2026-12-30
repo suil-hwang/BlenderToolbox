@@ -22,7 +22,6 @@ def drawSphere(ptSize, ptColor, ptLoc = (1e10,1e10,1e10)):
 
     mat = bpy.data.materials.new('sphere_mat')
     sphere.data.materials.append(mat)
-    mat.use_nodes = True
     tree = mat.node_tree
 
     BCNode = initColorNode(tree, ptColor)

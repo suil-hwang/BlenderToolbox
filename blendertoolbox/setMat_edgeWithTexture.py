@@ -21,7 +21,6 @@ def setMat_edgeWithTexture(mesh, edgeThickness, edgeRGBA, texturePath, textureHS
 	mat = bpy.data.materials.new('MeshMaterial')
 	mesh.data.materials.append(mat)
 	mesh.active_material = mat
-	mat.use_nodes = True
 	tree = mat.node_tree
 
 	# add edge wire rendering
@@ -35,7 +34,8 @@ def setMat_edgeWithTexture(mesh, edgeThickness, edgeRGBA, texturePath, textureHS
 	WIRE.location.x -= 200
 	WIRE.location.y += 200
 
-	MIX = tree.nodes.new('ShaderNodeMixRGB')
+	MIX = tree.nodes.new('ShaderNodeMix')
+	MIX.data_type = 'RGBA'
 	MIX.blend_type = 'MIX'
 	
 	# add texture
@@ -53,7 +53,7 @@ def setMat_edgeWithTexture(mesh, edgeThickness, edgeRGBA, texturePath, textureHS
 
 	# set color brightness/contrast
 	BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-	BCNode.inputs['Bright'].default_value = textureHSVBC.B
+	BCNode.inputs['Brightness'].default_value = textureHSVBC.B
 	BCNode.inputs['Contrast'].default_value = textureHSVBC.C
 	BCNode.location.x -= 200
 
@@ -71,10 +71,10 @@ def setMat_edgeWithTexture(mesh, edgeThickness, edgeRGBA, texturePath, textureHS
 	tree.links.new(BCNode.outputs['Color'], PRI.inputs['Base Color'])
 	tree.links.new(TI.outputs['Color'], HSVNode.inputs['Color'])
 	tree.links.new(HSVNode.outputs['Color'], BCNode.inputs['Color'])
-	tree.links.new(BCNode.outputs['Color'], MIX.inputs[1])
-	tree.links.new(WIRE.outputs[0], MIX.inputs[0])
-	tree.links.new(WIRE_RGB.outputs[0], MIX.inputs[2])
-	tree.links.new(MIX.outputs[0], PRI.inputs[0])
+	tree.links.new(BCNode.outputs['Color'], MIX.inputs['A'])
+	tree.links.new(WIRE.outputs[0], MIX.inputs['Factor'])
+	tree.links.new(WIRE_RGB.outputs[0], MIX.inputs['B'])
+	tree.links.new(MIX.outputs['Result'], PRI.inputs[0])
 	tree.links.new(PRI.outputs[0], tree.nodes['Material Output'].inputs['Surface'])
 
 

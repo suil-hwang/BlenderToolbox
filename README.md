@@ -1,12 +1,12 @@
 # **NEW!!** Installation with pip
-To use this toolbox, please make sure to install [Blender](https://www.blender.org) (version 4.3.0) and then install the toolbox with the following commands
+To use this toolbox, please make sure to install [Blender](https://www.blender.org) (version 5.3.1) and then run the following commands from the root folder of this repository
 ```
-conda create -n blender python=3.11
-source activate blender
-pip install bpy==4.3.0 --extra-index-url https://download.blender.org/pypi/
-pip install blendertoolbox
+conda create -n blender python=3.13
+conda activate blender
+pip install bpy==5.3.1
+pip install -e .
 ```
-Please make sure you're using python 3.10, as Blender Python `bpy` is only compiled for that version of python.
+Please make sure you're using python 3.13, as Blender Python `bpy` 5.3.1 is only compiled for that version of python. Note that `pip install blendertoolbox` installs the release from PyPI, which was made for Blender 4.3.0.
 
 Once it is installed successfully, one can simply type in, e.g.,
 ```
@@ -46,14 +46,11 @@ Now go to your terminal, and then run the script using
 ```
 python default_mesh.py
 ```
-This will execute the script and you will see the progress of rendering like
+This will execute the script and you will see a message like
 ```
-...
-Fra:1 Mem:57.95M (0.00M, Peak 58.09M) | Time:00:02.00 | Remaining:00:08.06 | Mem:23.22M, Peak:23.22M | Scene, View Layer | Rendered 1/64 Tiles, Denoised 0 tiles
-Fra:1 Mem:58.45M (0.00M, Peak 58.65M) | Time:00:02.69 | Remaining:00:09.32 | Mem:23.72M, Peak:23.72M | Scene, View Layer | Rendered 2/64 Tiles, Denoised 0 tiles
-...
+Info: Saved "test.blend"
 ```
-Once you see those messages, you can manually terminate the program (e.g., `Ctrl + C` on Mac). The purpose of running this is to create a `test.blend` file so that we can adjust the mesh position in the Blender UI. 
+Once you see this message, you do not have to wait for the rendering: you can close the terminal to stop it (`Ctrl + C` does not stop it). The purpose of running this is to create a `test.blend` file so that we can adjust the mesh position in the Blender UI. 
 So now open the newly created `test.blend` file using Blender software. You should land on the default scene like this
 ![step1](./assets/step1.png)
 The next step is to click this "camera bottom" (yellow arrow) to view the scene from the eye of the camera
@@ -81,7 +78,7 @@ For a more detailed tutorial on Blender rendering with/without scripting, please
 
 ## Contact
 
-These scripts are tested on Blender 4.3.0. As the API may change, using a different version of the Blender may cause some functions not working properly. If you notice some bugs due to Blender updates or any questions/recommendations, please contact hsuehtil@gmail.com.
+These scripts are tested on Blender 5.3.1. As the API may change, using a different version of the Blender may cause some functions not working properly. If you notice some bugs due to Blender updates or any questions/recommendations, please contact hsuehtil@gmail.com.
 
 ## BibTeX
 ```

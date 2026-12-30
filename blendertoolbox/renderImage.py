@@ -14,6 +14,7 @@
 import bpy
 
 def renderImage(outputPath, camera):
-    bpy.data.scenes['Scene'].render.filepath = outputPath
+    # blender reads {...} in an output path as a template, {{ and }} are plain braces
+    bpy.data.scenes['Scene'].render.filepath = outputPath.replace('{', '{{').replace('}', '}}')
     bpy.data.scenes['Scene'].camera = camera
     bpy.ops.render.render(write_still = True)

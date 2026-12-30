@@ -69,7 +69,7 @@ def colorMap(val, colormap = "default", cmin=None, cmax=None):
 			[254,224,144],[255,255,191],
 			[224,243,248],[171,217,233],
 			[116,173,209],[69,117,180]])
-	x = np.copy(val)
+	x = np.array(val, dtype=float).reshape(len(val))
 
 	if cmin is None or cmax is None:
 		x -= x.min()

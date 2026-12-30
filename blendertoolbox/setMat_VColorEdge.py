@@ -17,7 +17,6 @@ def setMat_VColorEdge(mesh, meshVColor, edgeThickness, edgeColor):
 	mat = bpy.data.materials.new('MeshMaterial')
 	mesh.data.materials.append(mat)
 	mesh.active_material = mat
-	mat.use_nodes = True
 	tree = mat.node_tree
 
 	# read vertex attribute
@@ -32,13 +31,13 @@ def setMat_VColorEdge(mesh, meshVColor, edgeThickness, edgeColor):
 
 	# set color brightness/contrast
 	BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-	BCNode.inputs['Bright'].default_value = meshVColor.B
+	BCNode.inputs['Brightness'].default_value = meshVColor.B
 	BCNode.inputs['Contrast'].default_value = meshVColor.C
 	BCNode.location.x -= 400
 
 	# set principled BSDF
 	tree.nodes["Principled BSDF"].inputs['Roughness'].default_value = 1.0
-	tree.nodes["Principled BSDF"].inputs['Sheen Tint'].default_value = 0
+	tree.nodes["Principled BSDF"].inputs['Sheen Tint'].default_value = [0, 0, 0, 1]
 
 	# link VColor to principle BSDF
 	tree.links.new(HSVNode.outputs['Color'], BCNode.inputs['Color'])
@@ -59,7 +58,7 @@ def setMat_VColorEdge(mesh, meshVColor, edgeThickness, edgeColor):
 	HSVNode.location.y += 200
 	# set color brightness/contrast
 	BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-	BCNode.inputs['Bright'].default_value = edgeColor.B
+	BCNode.inputs['Brightness'].default_value = edgeColor.B
 	BCNode.inputs['Contrast'].default_value = edgeColor.C
 	BCNode.location.x -= 400
 	BCNode.location.y += 200

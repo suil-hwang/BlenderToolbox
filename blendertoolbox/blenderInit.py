@@ -21,6 +21,8 @@ def blenderInit(
         exposure: float = 1.5, 
         use_gpu: bool = True,
         ):
+    # the toolbox looks up nodes, modifiers and lights by their english names
+    bpy.context.preferences.view.use_translate_new_dataname = False
     # clear all
     bpy.ops.wm.read_homefile()
     bpy.ops.object.select_all(action = 'SELECT')
@@ -37,8 +39,8 @@ def blenderInit(
 
     # Denoising
     # Note: currently I stop denoising as it will also denoise the alpha shadow channel. TODO: implement blurring shadow in the composite node
-    bpy.data.scenes[0].view_layers[0]['cycles']['use_denoising'] = 0
-    # bpy.data.scenes[0].view_layers[0]['cycles']['use_denoising'] = 1
+    bpy.data.scenes[0].view_layers[0].cycles.use_denoising = False
+    # bpy.data.scenes[0].view_layers[0].cycles.use_denoising = True
 
     # set devices
     # cyclePref.compute_device_type = 'CUDA'

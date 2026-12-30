@@ -18,7 +18,6 @@ def setMat_stone(mesh, meshColor, noiseScale, distortion, AOStrength):
     mat = bpy.data.materials.new('MeshMaterial')
     mesh.data.materials.append(mat)
     mesh.active_material = mat
-    mat.use_nodes = True
     tree = mat.node_tree
 
     # init color node
@@ -41,6 +40,8 @@ def setMat_stone(mesh, meshColor, noiseScale, distortion, AOStrength):
     MUL.operation = 'MULTIPLY'
     tree.links.new(POW.outputs[0], MUL.inputs['Value'])
     BP = tree.nodes.new('ShaderNodeBump')
+    BP.inputs['Distance'].default_value = 1.0
+    BP.inputs['Filter Width'].default_value = 1.0
     tree.links.new(MUL.outputs[0], BP.inputs['Height'])
     tree.links.new(MUL.outputs[0], BP.inputs['Normal'])
 
@@ -52,22 +53,24 @@ def setMat_stone(mesh, meshColor, noiseScale, distortion, AOStrength):
     tree.links.new(BP.outputs[0], DIF1.inputs['Normal'])
 
     MIX = tree.nodes.new('ShaderNodeMixShader')
-    MIX.inputs['Fac'].default_value = 0.5
+    MIX.inputs['Factor'].default_value = 0.5
     tree.links.new(DIF1.outputs[0], MIX.inputs[1])
     tree.links.new(PRIN.outputs[0], MIX.inputs[2])
 
     AO = tree.nodes.new('ShaderNodeAmbientOcclusion')
     GM = tree.nodes.new('ShaderNodeGamma')
-    MIX2 = tree.nodes.new('ShaderNodeMixRGB')
+    MIX2 = tree.nodes.new('ShaderNodeMix')
+    MIX2.data_type = 'RGBA'
     MIX2.blend_type = 'MULTIPLY'
+    MIX2.inputs['Factor'].default_value = 0.5
     GM.inputs["Gamma"].default_value = AOStrength
     GM.location.x -= 600
     AO.inputs["Distance"].default_value = 10.0
 
     tree.links.new(BC.outputs['Color'], AO.inputs['Color'])
-    tree.links.new(AO.outputs['Color'], MIX2.inputs['Color1'])
+    tree.links.new(AO.outputs['Color'], MIX2.inputs['A'])
     tree.links.new(AO.outputs['AO'], GM.inputs['Color'])
-    tree.links.new(GM.outputs['Color'], MIX2.inputs['Color2'])
-    tree.links.new(MIX2.outputs['Color'], PRIN.inputs['Base Color'])
+    tree.links.new(GM.outputs['Color'], MIX2.inputs['B'])
+    tree.links.new(MIX2.outputs['Result'], PRIN.inputs['Base Color'])
 
     tree.links.new(MIX.outputs[0], tree.nodes['Material Output'].inputs['Surface'])

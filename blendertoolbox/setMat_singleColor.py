@@ -17,7 +17,6 @@ def setMat_singleColor(mesh, meshColor, AOStrength):
 	mat = bpy.data.materials.new('MeshMaterial')
 	mesh.data.materials.append(mat)
 	mesh.active_material = mat
-	mat.use_nodes = True
 	tree = mat.node_tree
 
 	# set principled BSDF
@@ -27,8 +26,10 @@ def setMat_singleColor(mesh, meshColor, AOStrength):
 	# add Ambient Occlusion
 	tree.nodes.new('ShaderNodeAmbientOcclusion')
 	tree.nodes.new('ShaderNodeGamma')
-	MIXRGB = tree.nodes.new('ShaderNodeMixRGB')
+	MIXRGB = tree.nodes.new('ShaderNodeMix')
+	MIXRGB.data_type = 'RGBA'
 	MIXRGB.blend_type = 'MULTIPLY'
+	MIXRGB.inputs['Factor'].default_value = 0.5
 	tree.nodes["Gamma"].inputs["Gamma"].default_value = AOStrength
 	tree.nodes["Ambient Occlusion"].inputs["Distance"].default_value = 10.0
 	tree.nodes["Gamma"].location.x -= 600
@@ -43,16 +44,16 @@ def setMat_singleColor(mesh, meshColor, AOStrength):
 
 	# set color brightness/contrast
 	BCNode = tree.nodes.new('ShaderNodeBrightContrast')
-	BCNode.inputs['Bright'].default_value = meshColor.B
+	BCNode.inputs['Brightness'].default_value = meshColor.B
 	BCNode.inputs['Contrast'].default_value = meshColor.C
 	BCNode.location.x -= 400
 
 	# link all the nodes
 	tree.links.new(HSVNode.outputs['Color'], BCNode.inputs['Color'])
 	tree.links.new(BCNode.outputs['Color'], tree.nodes['Ambient Occlusion'].inputs['Color'])
-	tree.links.new(tree.nodes["Ambient Occlusion"].outputs['Color'], MIXRGB.inputs['Color1'])
+	tree.links.new(tree.nodes["Ambient Occlusion"].outputs['Color'], MIXRGB.inputs['A'])
 	tree.links.new(tree.nodes["Ambient Occlusion"].outputs['AO'], tree.nodes['Gamma'].inputs['Color'])
-	tree.links.new(tree.nodes["Gamma"].outputs['Color'], MIXRGB.inputs['Color2'])
-	tree.links.new(MIXRGB.outputs['Color'], tree.nodes['Principled BSDF'].inputs['Base Color'])
+	tree.links.new(tree.nodes["Gamma"].outputs['Color'], MIXRGB.inputs['B'])
+	tree.links.new(MIXRGB.outputs['Result'], tree.nodes['Principled BSDF'].inputs['Base Color'])
 
 	

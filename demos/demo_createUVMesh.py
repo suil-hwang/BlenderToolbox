@@ -23,6 +23,7 @@ mesh = bt.readMesh(meshPath, location, rotation, scale)
 
 ## use blender built-in smart UV unwrap
 bpy.ops.object.editmode_toggle() # enter edit mode
+bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project()
 bpy.ops.object.editmode_toggle() # enter object mode
 
