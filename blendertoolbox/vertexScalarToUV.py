@@ -13,6 +13,7 @@
 # limitations under the License.
 import bpy
 import numpy as np
+from . setMat_texture import textureExtension
 
 def vertexScalarToUV(mesh_obj, vertex_scalars, normalize_scalars=True):
     """
@@ -20,30 +21,44 @@ def vertexScalarToUV(mesh_obj, vertex_scalars, normalize_scalars=True):
 
     Inputs
     mesh_obj: bpy.object of the mesh
-    C: |V| numpy array of vertex scalars
+    vertex_scalars: |V| numpy array of vertex scalars
+    normalize_scalars: True moves the scalars to the range between 0 and 1
 
     Outputs
     mesh_obj
     """
+    C = np.array(vertex_scalars, dtype=float).flatten()
     mesh = mesh_obj.data
     nV = len(mesh.vertices)
-    nC = len(vertex_scalars.flatten())
+    nC = len(C)
 
     # guess the type of colors
     if nC != nV:
-        raise ValueError('Error in "vertexScalarToUV": input color format must be eithe |V| array of vertex colors')
+        raise ValueError('Error in "vertexScalarToUV": input format must be a |V| array of vertex scalars')
 
-    uv_layer = mesh.uv_layers.new(name="funcUV")
+    if not np.isfinite(C).all():
+        raise ValueError('Error in "vertexScalarToUV": the scalars contain NaN or infinite values')
 
-    C = np.copy(vertex_scalars.flatten())
+    uv_layer = mesh.uv_layers.get("funcUV") or mesh.uv_layers.new(name="funcUV")
+    uv_layer.active_render = True # the materials use this UV map, also if the mesh has another one
+    mesh.uv_layers.active = uv_layer
+
     if normalize_scalars:
         C -= C.min()
-        C += 1e-6
-        C /= (C.max()+1e-6)
+        if C.max() > 0:
+            C /= C.max()
+        else: # all scalars are the same: use the middle of the texture
+            C += 0.5
 
     for face in mesh.polygons:
         for vIdx, loopIdx in zip(face.vertices, face.loop_indices):
             uv_layer.uv[loopIdx].vector = (C[vIdx], 0)
+
+    # if the mesh already has a material, its textures must fit to the new UVs
+    for mat in filter(None, mesh.materials):
+        for node in mat.node_tree.nodes:
+            if node.type == 'TEX_IMAGE':
+                node.extension = textureExtension(mesh_obj)
     return mesh_obj
 
 

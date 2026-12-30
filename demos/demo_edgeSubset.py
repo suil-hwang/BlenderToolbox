@@ -36,9 +36,9 @@ bt.setMat_singleColor(mesh, meshColor, AOStrength)
 
 # # draw edge subset
 E = np.loadtxt('../meshes/Es.txt').astype(np.int32)
-radius = 0.01
+thickness = 0.01
 edgeColor = bt.derekBlue
-bt.drawEdgeSubset(mesh, E,radius, edgeColor)
+bt.drawEdgeSubset(mesh, E, thickness, edgeColor)
 
 ## set invisible plane (shadow catcher)
 bt.invisibleGround(shadowBrightness=0.9)

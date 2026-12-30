@@ -14,6 +14,7 @@
 import bpy
 import numpy as np
 from . colorMap import colorMap
+from . setMeshColors import setMeshColors
 
 def setMeshScalars(mesh_obj, C, color_map_name = 'default', type = None, cmin=None, cmax=None):
     """
@@ -24,10 +25,12 @@ def setMeshScalars(mesh_obj, C, color_map_name = 'default', type = None, cmin=No
     C: |V| (|F|) numpy array of vertex (face) scalars
     color_map_name: name of the color maps (see colorMap.py)
     type: a string of either "vertex" or "face" specifying the type of colors. One can also use None to let the program figure it out
+    cmin, cmax: scalars that get the first and the last color of the color map. None uses the smallest and the largest scalar
 
     Outputs
     mesh_obj
     """
+    C = np.asarray(C)
     mesh = mesh_obj.data
     nV = len(mesh.vertices)
     nF = len(mesh.polygons)
@@ -42,7 +45,7 @@ def setMeshScalars(mesh_obj, C, color_map_name = 'default', type = None, cmin=No
             print('you did not specify scalar type in "setMeshScalars", it guesses the scalar data is face scalars')
             type = 'face' 
         else:
-            raise ValueError('Error in "setMeshScalars": input scalar format must be eithe (|V|,) array of vertex scalars or (|F|,) array of face scalars')
+            raise ValueError('Error in "setMeshScalars": input scalar format must be either (|V|,) array of vertex scalars or (|F|,) array of face scalars')
 
     # check input array size
     if type == 'vertex': # if vertex colors
@@ -57,24 +60,7 @@ def setMeshScalars(mesh_obj, C, color_map_name = 'default', type = None, cmin=No
     # turn scalar into colors
     C_RGB = colorMap(C, color_map_name, cmin=cmin, cmax=cmax)
 
-    # assigning vertex colors
-    if type == 'vertex':
-        color_layer = mesh.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER') 
-        nF = len(mesh.polygons)
-        idx = 0
-        for fIdx in range(nF):
-            for vIdx in mesh.polygons[fIdx].vertices:
-                color_layer.data[idx].color_srgb = (C_RGB[vIdx,0],C_RGB[vIdx,1],C_RGB[vIdx,2], 1.0)
-                idx += 1
-    elif type == 'face':
-        color_layer = mesh.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER') 
-        idx = 0
-        for fIdx in range(nF):
-            for vIdx in mesh.polygons[fIdx].vertices:
-                color_layer.data[idx].color_srgb = (C_RGB[fIdx,0],C_RGB[fIdx,1],C_RGB[fIdx,2], 1.0)
-                idx += 1
-    
-    return mesh_obj
+    return setMeshColors(mesh_obj, C_RGB, type)
 
 
 

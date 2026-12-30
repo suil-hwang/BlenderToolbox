@@ -13,6 +13,7 @@
 # limitations under the License.
 import bpy
 from . initColorNode import initColorNode
+from . assignMaterial import assignMaterial
 
 def setMat_thindielectric(mesh, meshColor, eta=1.5, roughness=0.0):
     """
@@ -38,8 +39,7 @@ def setMat_thindielectric(mesh, meshColor, eta=1.5, roughness=0.0):
         For true thin dielectric behavior, keep this low (default: 0.0)
     """
     mat = bpy.data.materials.new('ThinDielectricMaterial')
-    mesh.data.materials.append(mat)
-    mesh.active_material = mat
+    assignMaterial(mesh, mat)
     tree = mat.node_tree
     
     # Clear default nodes

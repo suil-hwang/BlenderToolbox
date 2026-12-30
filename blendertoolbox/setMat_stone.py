@@ -13,11 +13,12 @@
 # limitations under the License.
 import bpy
 from . initColorNode import initColorNode
+from . assignMaterial import assignMaterial
 
 def setMat_stone(mesh, meshColor, noiseScale, distortion, AOStrength):
+    # AOStrength: 0 is the normal ambient occlusion, larger values make the creases darker
     mat = bpy.data.materials.new('MeshMaterial')
-    mesh.data.materials.append(mat)
-    mesh.active_material = mat
+    assignMaterial(mesh, mat)
     tree = mat.node_tree
 
     # init color node
@@ -43,7 +44,7 @@ def setMat_stone(mesh, meshColor, noiseScale, distortion, AOStrength):
     BP.inputs['Distance'].default_value = 1.0
     BP.inputs['Filter Width'].default_value = 1.0
     tree.links.new(MUL.outputs[0], BP.inputs['Height'])
-    tree.links.new(MUL.outputs[0], BP.inputs['Normal'])
+    tree.links.new(MUL.outputs[0], BP.inputs['Normal']) # the height is no normal, but this material owes its look to this link: half of the light comes from a fixed direction
 
 
     DIF1 = tree.nodes.new('ShaderNodeBsdfDiffuse')

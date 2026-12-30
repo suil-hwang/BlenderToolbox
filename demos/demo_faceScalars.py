@@ -26,7 +26,7 @@ mesh = bt.readNumpyMesh(V,F,location,rotation,scale)
 
 face_scalars = np.array([0.,1.,2.,3.]) # face scalar list
 color_type = 'face'
-color_map = 'red'
+color_map = 'heat'
 mesh = bt.setMeshScalars(mesh, face_scalars, color_map, color_type)
 
 ## set shading (uncomment one of them)

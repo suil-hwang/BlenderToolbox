@@ -13,11 +13,12 @@
 # limitations under the License.
 import bpy
 from . initColorNode import initColorNode
+from . assignMaterial import assignMaterial
 
+# transparancy: between 0 and 1, a larger value is more transparent
 def setMat_glass(mesh, C1, roughness, transparancy = 0.5):
     mat = bpy.data.materials.new('MeshMaterial')
-    mesh.data.materials.append(mat)
-    mesh.active_material = mat
+    assignMaterial(mesh, mat)
     tree = mat.node_tree
 
     # init color node
@@ -25,7 +26,7 @@ def setMat_glass(mesh, C1, roughness, transparancy = 0.5):
 
     # construct car paint node
     LW = tree.nodes.new('ShaderNodeLayerWeight')
-    LW.inputs[0].default_value = transparancy
+    LW.inputs[0].default_value = 1 - transparancy
     LW.location.x -= 200
     LW.location.y -= 200
     GLO = tree.nodes.new('ShaderNodeBsdfAnisotropic')

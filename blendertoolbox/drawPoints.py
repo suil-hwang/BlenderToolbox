@@ -18,6 +18,9 @@ def drawPoints(mesh, \
                 ptSize, \
                 emitType = 'VERT',\
                 showMesh = True): 
+    if emitType == 'FACE' and any(len(face.vertices) > 4 for face in mesh.data.polygons):
+        raise ValueError('Error in "drawPoints": with the emitType FACE, each face must have 3 or 4 corners')
+
     # initialize a primitive sphere
     bpy.ops.mesh.primitive_uv_sphere_add(radius = 1.0, location = (1e7,1e7,1e7))
     sphere = bpy.context.object
@@ -45,22 +48,24 @@ def drawPoints(mesh, \
     # init particle system
     bpy.context.view_layer.objects.active = mesh
     bpy.ops.object.particle_system_add()
-    bpy.data.particles["ParticleSettings"].frame_start = 0
-    bpy.data.particles["ParticleSettings"].frame_end = 0
-    bpy.data.particles["ParticleSettings"].render_type = 'OBJECT'
-    bpy.data.particles["ParticleSettings"].instance_object = sphere
-    bpy.data.particles["ParticleSettings"].particle_size = ptSize
-    bpy.data.particles["ParticleSettings"].physics_type = 'NO'
-    bpy.data.particles["ParticleSettings"].use_emit_random = False
+    settings = mesh.particle_systems[-1].settings
+    settings.frame_start = 0
+    settings.frame_end = 0
+    settings.lifetime = 1e6 # by default, the points vanish after 50 frames
+    settings.render_type = 'OBJECT'
+    settings.instance_object = sphere
+    settings.particle_size = ptSize
+    settings.physics_type = 'NO'
+    settings.use_emit_random = False
 
     if emitType == 'VERT':
-        bpy.data.particles["ParticleSettings"].emit_from = emitType
-        bpy.data.particles["ParticleSettings"].count = len(mesh.data.vertices)
+        settings.emit_from = emitType
+        settings.count = len(mesh.data.vertices)
     elif emitType == 'FACE':
-        bpy.data.particles["ParticleSettings"].emit_from = emitType
-        bpy.data.particles["ParticleSettings"].count = len(mesh.data.polygons)
-        bpy.data.particles["ParticleSettings"].use_even_distribution = False
-        bpy.data.particles["ParticleSettings"].userjit = 1
+        settings.emit_from = emitType
+        settings.count = len(mesh.data.polygons)
+        settings.use_even_distribution = False
+        settings.userjit = 1
     else:
         raise ValueError('emitType should be either VERT or FACE')
 

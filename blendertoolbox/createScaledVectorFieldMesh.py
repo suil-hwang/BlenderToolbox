@@ -17,7 +17,10 @@ import math
 import mathutils
 
 def createScaledVectorFieldMesh(mesh, P, PN, thickness, length, per_vector_scales):
-    per_vector_scales = np.reshape(per_vector_scales, len(per_vector_scales))
+    P = np.asarray(P, dtype=float)
+    PN = np.asarray(PN, dtype=float)
+    per_vector_scales = np.asarray(per_vector_scales, dtype=float).reshape(-1) * length
+    PN = np.where(per_vector_scales[:,None] < 0, -PN, PN) # a negative scale turns the arrow around
 
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(0, 0, 1))
     arrow_obj = bpy.context.object
@@ -50,6 +53,8 @@ def createScaledVectorFieldMesh(mesh, P, PN, thickness, length, per_vector_scale
         dy = p2[1] - p1[1]
         dz = p2[2] - p1[2]
         dist = math.sqrt(dx**2 + dy**2 + dz**2) 
+        if dist * per_vector_scales[ii] == 0: # nothing to draw
+            continue
 
         # cylinder.duplicate
         # bpy.context.selected_objects.clear()
@@ -59,8 +64,8 @@ def createScaledVectorFieldMesh(mesh, P, PN, thickness, length, per_vector_scale
         # bpy.context.selected_objects.clear()
         objCopy = bpy.context.active_object
 
-        objCopy.dimensions = (thickness, thickness, dist * per_vector_scales[ii] * length)
-        objCopy.location = (dx/2 + p1[0], dy/2 + p1[1], dz/2 + p1[2])
+        objCopy.dimensions = (thickness, thickness, dist * abs(per_vector_scales[ii]))
+        objCopy.location = p1 # the origin of the arrow is at its bottom
         phi = math.atan2(dy, dx) 
         theta = math.acos(dz/dist) 
         bpy.context.object.rotation_euler[1] = theta 

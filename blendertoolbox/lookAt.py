@@ -12,8 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy 
+import math
 
 def lookAt(camera, point):
 	direction = point - camera.location
 	rotQuat = direction.to_track_quat('-Z', 'Y')
 	camera.rotation_euler = rotQuat.to_euler()
+	if camera.type == 'CAMERA': # so that the camera also sees very small and very large scenes (but keep the values of the user)
+		if math.isclose(camera.data.clip_start, 0.1, rel_tol=1e-6):
+			camera.data.clip_start = min(0.1, direction.length / 30)
+		if camera.data.clip_end == 1000:
+			camera.data.clip_end = max(1000, 100 * direction.length)

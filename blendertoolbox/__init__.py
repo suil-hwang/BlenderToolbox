@@ -3,6 +3,8 @@ __version__ = '0.0.10'
 __author__ = 'Hsueh-Ti Derek Liu'
 __credits__ = 'Hsueh-Ti Derek Liu'
 
+from . adjustColors import adjustColors
+from . assignMaterial import assignMaterial
 from . blenderInit import blenderInit
 from . colorMap import colorMap
 from . copyToVertexSubset import copyToVertexSubset
@@ -10,10 +12,13 @@ from . copyArrowToVertex import copyArrowToVertex
 from . colorObj import colorObj
 from . createArrow import createArrow
 from . createScaledVectorFieldMesh import createScaledVectorFieldMesh
+from . createSurfacePoints import createSurfacePoints
 from . createVectorFieldMesh import createVectorFieldMesh
+from . cropImage import cropImage
 from . drawPoints import drawPoints
 from . drawLines import drawLines
 from . drawEdgeSubset import drawEdgeSubset
+from . drawImageOnSurface import drawImageOnSurface
 from . drawBoundaryLoop import drawBoundaryLoop
 from . drawOutline import drawOutline
 from . drawSphere import drawSphere
@@ -26,6 +31,7 @@ from . invisibleGround import invisibleGround
 from . initColorNode import initColorNode
 from . lookAt import lookAt
 from . loadShader import loadShader
+from . noOutline import noOutline
 from . readImagePlane import readImagePlane
 from . readMesh import readMesh
 from . readNumpyMesh import readNumpyMesh
@@ -36,9 +42,11 @@ from . readSimplicialComplex import readSimplicialComplex
 from . readSTL import readSTL
 from . renderImage import renderImage
 from . renderAnimation import renderAnimation
+from . renderPreview import renderPreview
 from . render_mesh_default import render_mesh_default
 from . render_point_cloud_default import render_point_cloud_default
 from . recalculateNormals import recalculateNormals
+from . saveBlend import saveBlend
 from . selectOBJ import selectOBJ
 from . set_background import set_background
 from . setCamera import setCamera
@@ -48,6 +56,9 @@ from . setCameraPath import setCameraPath
 from . setGraphMesh import setGraphMesh
 from . setLight_sun import setLight_sun
 from . setLight_ambient import setLight_ambient
+from . setLight_area import setLight_area
+from . setLight_hdri import setLight_hdri
+from . setLight_keyFill import setLight_keyFill
 from . setLight_threePoints import setLight_threePoints
 from . setMat_amber import setMat_amber
 from . setMat_ambient_occlusion import setMat_ambient_occlusion
@@ -61,6 +72,7 @@ from . setMat_ceramic import setMat_ceramic
 from . setMat_edge import setMat_edge
 from . setMat_edgeWithTexture import setMat_edgeWithTexture
 from . setMat_emission import setMat_emission
+from . setMat_fromBlend import setMat_fromBlend
 from . setMat_glass import setMat_glass
 from . setMat_thindielectric import setMat_thindielectric
 from . setMat_honey import setMat_honey
@@ -78,6 +90,7 @@ from . setMat_VColorAO import setMat_VColorAO
 from . setMat_VColorEdge import setMat_VColorEdge
 from . setMat_monotone import setMat_monotone
 from . setMat_matcap import setMat_matcap
+from . setMat_matte import setMat_matte
 from . setMat_muscle import setMat_muscle
 from . setMat_metal import setMat_metal
 from . setMeshColors import setMeshColors
@@ -97,8 +110,16 @@ royalYellow = (250.0/255,218.0/255,94.0/255, 1)
 white = (1,1,1,1)
 black = (0,0,0,1)
 
+# pastel colors for setMat_matte. They look paler in the picture than their numbers. A larger V makes them lighter, e.g. bt.colorObj(bt.pastelBlue, 0.5, 1.0, 1.5)
+pastelBlue = (105.0/255, 180.0/255, 245.0/255, 1)
+pastelGreen = (120.0/255, 220.0/255, 115.0/255, 1)
+pastelYellow = (250.0/255, 220.0/255, 75.0/255, 1)
+pastelOrange = (250.0/255, 160.0/255, 75.0/255, 1)
+pastelRed = (245.0/255, 115.0/255, 100.0/255, 1)
+pastelPurple = (170.0/255, 125.0/255, 240.0/255, 1)
+
 # color palette for color blindness (source: http://mkweb.bcgsc.ca/colorblind)
-cb_black = (0/255.0, 0/255.0, 236/255.0, 1)
+cb_black = (0/255.0, 0/255.0, 0/255.0, 1)
 cb_orange = (230/255.0, 159/255.0, 0/255.0, 1)
 cb_skyBlue = (86/255.0, 180/255.0, 233/255.0, 1)
 cb_green = (0/255.0, 158/255.0, 115/255.0, 1)

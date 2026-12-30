@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+from . assignMaterial import assignMaterial
 
 def setMat_honey(mesh, meshColor, notTransparency = 0.6):
 	mat = bpy.data.materials.new('MeshMaterial')
-	mesh.data.materials.append(mat)
-	mesh.active_material = mat
+	assignMaterial(mesh, mat)
 	tree = mat.node_tree
 
 	# set principled BSDF

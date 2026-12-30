@@ -53,7 +53,7 @@ cam = bt.setCamera(camLocation, lookAtLocation, focalLength)
 # camLocation = (3, 0, 2)
 # rotation_euler = (63,0,90)
 # focalLength = 45
-# cam = bt.setCamera_from_UI(camLocation, rotation_euler, focalLength = 35)
+# cam = bt.setCamera_from_UI(camLocation, rotation_euler, focalLength)
 
 ## set light
 ## Option1: Three Point Light System 
@@ -63,15 +63,31 @@ lightAngle = (6, -30, -155)
 strength = 2
 shadowSoftness = 0.3
 sun = bt.setLight_sun(lightAngle, strength, shadowSoftness)
+## Option3: photo of a real place around the scene (then remove the ambient light below and use alphaThreshold = 0.15)
+# bt.setLight_hdri('forest', strength = 0.4, rotation = 0)
+## Option4: large soft light behind the camera and a weaker one from the side
+# bt.setLight_keyFill(cam, lookAtLocation, strength = 1.5, softness = 0.5, fillRatio = 0.3, fillLoc = 'left')
 
 ## set ambient light
 bt.setLight_ambient(color=(0.1,0.1,0.1,1)) 
 
 ## set gray shadow to completely white with a threshold (optional but recommended)
-bt.shadowThreshold(alphaThreshold = 0.05, interpolationMode = 'CARDINAL')
+bt.shadowThreshold(alphaThreshold = 0.05, interpolationMode = 'CARDINAL') # add alphaMax = 0.6 for a darker shadow
+
+## adjust the colors of the whole image (optional): Hue, Saturation, Value, Bright, Contrast as in bt.colorObj
+# bt.adjustColors(0.5, 1.2, 1.0, 0.0, 0.0)
 
 ## save blender file so that you can adjust parameters in the UI
 bpy.ops.wm.save_mainfile(filepath=os.getcwd() + '/test.blend')
 
+## save a file with all textures to render it on another computer (type there: blender -b figure.blend -f 1)
+# bt.saveBlend(os.path.join(cwd, 'figure.blend'), cam)
+
+## quick look while you choose the parameters: small, few samples and, if you want, only a region (left, right, bottom, top)
+# bt.renderPreview(os.path.join(cwd, 'preview.png'), cam, scale = 0.5, numSamples = 16, region = None)
+
 ## save rendering
 bt.renderImage(outputPath, cam)
+
+## cut the transparent border of the image away, but keep 10 pixels of it (optional)
+# bt.cropImage(outputPath, margin = 10)

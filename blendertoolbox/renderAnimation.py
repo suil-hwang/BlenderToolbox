@@ -12,10 +12,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+import os
 
 def renderAnimation(outputFolder, camera, duration):
+    """
+    This function renders the frames 1 to duration, see setCameraPath
+
+    Inputs
+    outputFolder: folder for the images (0001.png, 0002.png, ...). If it does not exist yet, write a / at the end. Otherwise it is the beginning of their paths: 'video/frame_' gives video/frame_0001.png, video/frame_0002.png, ...
+    camera: camera object
+    duration: number of frames
+    """
+    outputFolder = bpy.path.abspath(os.fspath(outputFolder)) # in blender, a path that starts with // begins at the folder of the .blend file
+    isFolder = os.path.isdir(outputFolder or '.') or outputFolder.endswith(('/', os.sep))
+    outputFolder = os.path.abspath(outputFolder)
+    if isFolder:
+        outputFolder = os.path.join(outputFolder, '')
+    scene = bpy.context.scene
     # blender reads {...} in an output path as a template, {{ and }} are plain braces
-    bpy.data.scenes['Scene'].render.filepath = outputFolder.replace('{', '{{').replace('}', '}}')
-    bpy.data.scenes['Scene'].camera = camera
-    bpy.data.scenes['Scene'].frame_end = duration
+    scene.render.filepath = outputFolder.replace('{', '{{').replace('}', '}}')
+    scene.camera = camera
+    scene.frame_end = duration
     bpy.ops.render.render(animation = True)

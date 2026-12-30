@@ -13,12 +13,13 @@
 # limitations under the License.
 import bpy
 from . initColorNode import initColorNode
+from . initWireNode import initWireNode
+from . assignMaterial import assignMaterial
 
 def setMat_transparentWithEdge(mesh, edgeThickness, edgeColor, meshColor, transparency, transmission):
-	mesh.visible_shadow = False
+	mesh.visible_shadow = False # this belongs to the mesh, so other materials on this mesh have no shadow either
 	mat = bpy.data.materials.new('MeshMaterial')
-	mesh.data.materials.append(mat)
-	mesh.active_material = mat
+	assignMaterial(mesh, mat)
 	tree = mat.node_tree
 
 	# color node
@@ -44,10 +45,7 @@ def setMat_transparentWithEdge(mesh, edgeThickness, edgeColor, meshColor, transp
 	tree.links.new(T.outputs[0], MIX.inputs[2])
 
 	# add edge wireframe
-	WIRE = tree.nodes.new(type="ShaderNodeWireframe")
-	WIRE.inputs[0].default_value = edgeThickness
-	WIRE.location.x -= 600
-	WIRE.location.y += 200
+	WIRE = initWireNode(tree, mesh, edgeThickness)
 
 	WIRE_MAT = tree.nodes.new(type="ShaderNodeBsdfDiffuse")
 	HSVNode = tree.nodes.new('ShaderNodeHueSaturation')

@@ -63,20 +63,25 @@ def colorMap(val, colormap = "default", cmin=None, cmax=None):
 		baseColor = np.array([[255,245,240], [254,224,210], [252,187,161], [252,146,114], [251,106,74], [239,59,44], [203,24,29], [165,15,21], [103,0,13]])
 	elif colormap == "Greys":
 		baseColor = np.array([[255,255,255], [240,240,240], [217,217,217], [189,189,189], [150,150,150], [115,115,115], [82,82,82], [37,37,37], [0,0,0]])
-	else: # default
+	elif colormap == "default":
 		baseColor = np.array([[215,48,39],
 			[244,109,67],[253,174,97],
 			[254,224,144],[255,255,191],
 			[224,243,248],[171,217,233],
 			[116,173,209],[69,117,180]])
+	else:
+		raise ValueError('Error in "colorMap": there is no color map "' + str(colormap) + '", use one of: default, heat, red_error, RdBu, YlGn, YlGnBu, GnBu, BuGn, PuBuGn, PuBu, BuPu, RdPu, PuRd, OrRd, YlOrRd, YlOrBr, Purples, Blues, Greens, Oranges, Reds, Greys')
 	x = np.array(val, dtype=float).reshape(len(val))
 
-	if cmin is None or cmax is None:
-		x -= x.min()
-		x /= (x.max()+1e-16)
-	else:
-		x -= cmin
-		x /= (cmax-cmin)
+	if np.isnan(x).any() or (np.isinf(x).any() and (cmin is None or cmax is None)):
+		raise ValueError('Error in "colorMap": the scalars contain NaN, or infinite values without cmin and cmax')
+
+	if cmin is None:
+		cmin = x.min()
+	if cmax is None:
+		cmax = x.max()
+	x -= cmin
+	x /= (cmax-cmin+1e-16)
 
 	xp = np.linspace(0,1,num = baseColor.shape[0])
 

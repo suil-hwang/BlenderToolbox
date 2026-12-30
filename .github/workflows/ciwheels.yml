@@ -1,114 +1,101 @@
-name: Pip build
+name: Build and test
 
-# Run on the main branch and on tags (note conditional below)
 on:
   push:
-    branches:
-      - main
-      - bpy-pypi
-    # tags:
-    #   - v*
+    branches: [master]
   pull_request:
-    branches:
-      - main
-      - bpy-pypi
+    branches: [master]
+  release:
+    types: [published]
+  workflow_dispatch: # the button "Run workflow" on the Actions page
+
+permissions:
+  contents: read
+
+# a new push stops the older run of the same branch, but a release always runs to its end
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'release' }}
 
 jobs:
-  build_sdist:
-    name: Build SDist
+  build:
+    name: Build
     runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7
-      with:
-        submodules: true
-
-    - uses: actions/setup-python@v7
-      with:
-        python-version: '3.13'
-
-    - name: Build SDist
-      run: |
-          python -m pip install build
-          python -m build --sdist
-
-    - name: Check metadata
-      run: |
-          python -m pip install twine
-          python -m twine check dist/*.tar.gz
-
-    - uses: actions/upload-artifact@v7
-      with:
-        name: sdist
-        path: dist/*.tar.gz
-
-  build_wheels:
-
-    # Only run if the commit message contains '[ci build]' OR always run if it's a tag
-    # This will not respect the tag if it appears in a pull request commit message. Those builds always show up as 'synchronize' events, and there is no easy way to get the corresponding commit messages. We instead pull the PR title to check for tags.
-    # More info here: https://github.community/t/accessing-commit-message-in-pull-request-event/17158/13
-    # if: "contains(toJSON(github.event.commits.*.message), '[ci build]') || contains(toJSON(github.event.pull_request.title), '[ci build]') || contains(github.ref, 'refs/tags')"
-
-    strategy:
-      fail-fast: false
-      matrix:
-        # Launch separate job for each python. The build is so much longer than
-        # machine configuration/setup, so parallel builds will be faster. More
-        # importantly, github times out after 6 hours _per job_.
-
-        cpversion: [ "cp313"]
-        os: [ { runs-on: ubuntu-latest, cibw-arch: manylinux_x86_64}, { runs-on: macos-latest, cibw-arch: macosx_x86_64}, { runs-on: macos-latest, cibw-arch: macosx_arm64}, { runs-on: windows-latest, cibw-arch: win_amd64} ]
-
-    name: Build wheels ${{ matrix.cpversion }}-${{ matrix.os.cibw-arch }}
-    runs-on: ${{ matrix.os.runs-on }}
-
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: 'recursive'
 
       - uses: actions/setup-python@v7
-        name: Install Python
         with:
           python-version: '3.13'
 
-      - name: Install build
+      # not into dist/, because the repository keeps older files there
+      - name: Build the sdist and the wheel
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install build
+          python -m pip install build twine
+          python -m build --outdir packages
 
-      - name: Build wheels
-        run: |
-            python -m build --wheel
+      - name: Check the metadata
+        run: python -m twine check --strict packages/*
 
-      # Upload binaries to github
       - uses: actions/upload-artifact@v7
         with:
-          name: wheel-${{ matrix.os.cibw-arch }}
-          path: ./dist/*.whl
+          name: packages
+          path: packages
+          if-no-files-found: error
 
-  # # Push the resulting binaries to pypi on a tag starting with 'v'
+  test:
+    name: Test on ${{ matrix.os }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      # only the folder tests/, so that the test cannot use the toolbox of the checkout
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tests
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+
+      # the Ubuntu image already has the system libraries of bpy (libxrender1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1)
+      - name: Install the wheel and bpy
+        shell: bash # PowerShell would not replace the *
+        run: python -m pip install packages/*.whl
+
+      - name: Render four small pictures
+        run: python tests/smoke_test.py pictures
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: pictures
+
   upload_pypi:
-    needs: [build_sdist, build_wheels]
+    name: Upload to PyPI
+    needs: [build, test]
+    # only for a release, and only in the repository that owns the name on PyPI (a release in a fork skips this job)
+    if: github.event_name == 'release' && github.repository == 'HTDerekLiu/BlenderToolbox'
     runs-on: ubuntu-latest
-    # upload to PyPI on every tag starting with 'v'
-    # if: github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags/v')
-    # alternatively, to publish when a GitHub Release is created, use the following rule:
-    if: github.event_name == 'release' && github.event.action == 'published'
+    timeout-minutes: 10
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: sdist
-          path: dist
-
-      # this is a pure python package, so the wheels of all platforms are the same
-      - uses: actions/download-artifact@v8
-        with:
-          name: wheel-manylinux_x86_64
+          name: packages
           path: dist
 
       - uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
-          user: __token__
           password: ${{ secrets.pypi_password }}
-          skip-existing: true
           # To test: repository-url: https://test.pypi.org/legacy/

@@ -17,4 +17,7 @@ def setMat_matcap(matcapName):
     bpy.context.scene.render.engine = 'BLENDER_WORKBENCH'
     bpy.context.scene.display.shading.light = 'MATCAP'
     bpy.context.scene.display.shading.studio_light = matcapName
-    
+    # this render engine has no shadow catcher, it would show the ground as a solid plane
+    for obj in bpy.context.scene.objects:
+        if obj.type == 'MESH' and obj.is_shadow_catcher: # it is also True for lights
+            obj.hide_render = True

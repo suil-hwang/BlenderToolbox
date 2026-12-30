@@ -28,8 +28,8 @@ if __name__ == "__main__":
     E = np.load('../meshes/spot_E.npy').astype(np.int32)
     mesh = bt.setGraphMesh(V, E, location, rotation, scale)
 
-    edge_thickness = 0.005        # Thickness of graph edges
-    node_size = 0.015             # Size of graph nodes (vertices)
+    edge_thickness = 0.005        # Radius of graph edges
+    node_size = 0.015             # Radius of graph nodes (vertices)
     edge_resolution = 8          # Smoothness of edge cylinders (higher = smoother)
     edge_color = bt.colorObj(bt.derekBlue, H=0.5, S=1.0, V=1.0, B=0.0, C=0.0)
     node_color = bt.colorObj(bt.coralRed, H=0.5, S=1.0, V=1.0, B=0.0, C=0.0)

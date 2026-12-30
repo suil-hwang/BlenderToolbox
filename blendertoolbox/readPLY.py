@@ -24,6 +24,8 @@ def readPLY(filePath, location, rotation_euler, scale):
 	y = rotation_euler[1] * 1.0 / 180.0 * np.pi 
 	z = rotation_euler[2] * 1.0 / 180.0 * np.pi 
 	angle = (x,y,z)
+	if not os.path.isfile(filePath): # the message of blender would be "Invalid PLY header"
+		raise FileNotFoundError('Error in "readPLY": there is no file ' + os.path.abspath(filePath))
 	prev = []
 	for ii in range(len(list(bpy.data.objects))):
 		prev.append(bpy.data.objects[ii].name)

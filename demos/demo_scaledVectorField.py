@@ -34,8 +34,8 @@ P_vec = P_vec[::10, :]
 per_vector_scales = per_vector_scales[::10]
 
 ## set arrow material
-thickness = 0.01 # this can be found in the geometry node graph
-length = 4.0 # this can be found in the geometry node graph
+thickness = 0.01 # width of the arrows
+length = 4.0 # all arrows are multiplied by this number
 arrow_mesh = bt.createScaledVectorFieldMesh(mesh,P, P_vec, thickness, length, per_vector_scales)
 arrow_color = bt.colorObj(bt.derekBlue, 0.5, 1.0, 1.0, 0.0, 2.0)
 bt.setMat_plastic(arrow_mesh, arrow_color)

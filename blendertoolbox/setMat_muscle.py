@@ -12,12 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+from . assignMaterial import assignMaterial
 
 # follow the instruction by Ned Poreyra
+# the color is always blood red: H, S, V, B, C of meshColor change it, its RGBA has no effect
 def setMat_muscle(mesh, meshColor, fiberShape, bumpStrength = 0.4, wrinkleness = 0.03, maxBrightness = 1.0, minBrightness = 0.1):
     mat = bpy.data.materials.new('MeshMaterial')
-    mesh.data.materials.append(mat)
-    mesh.active_material = mat
+    assignMaterial(mesh, mat)
     tree = mat.node_tree
 
     # set principled BSDF

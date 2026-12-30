@@ -13,11 +13,11 @@
 # limitations under the License.
 import bpy
 from . initColorNode import initColorNode
+from . assignMaterial import assignMaterial
 
 def setMat_ceramic(mesh, meshC, subC):
     mat = bpy.data.materials.new('MeshMaterial')
-    mesh.data.materials.append(mat)
-    mesh.active_material = mat
+    assignMaterial(mesh, mat)
     tree = mat.node_tree
 
     # init color node

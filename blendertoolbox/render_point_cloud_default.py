@@ -20,7 +20,7 @@ class colorObj:
         self.S = S # saturation
         self.V = V # value
         self.RGBA = RGBA
-        self.B = B # birghtness
+        self.B = B # brightness
         self.C = C # contrast
 
 def render_point_cloud_default(args):

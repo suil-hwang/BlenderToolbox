@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+from . meshToPoints import meshToPoints
 
 def setMat_pointCloudColored(mesh, meshColor, ptSize): 
     mat = bpy.data.materials.new('MeshMaterial')
@@ -42,21 +43,4 @@ def setMat_pointCloudColored(mesh, meshColor, ptSize):
     tree.links.new(BCNode.outputs['Color'], tree.nodes['Principled BSDF'].inputs['Base Color'])
 
     # turn a mesh into point cloud using geometry node
-    mesh.select_set(True)
-    bpy.context.view_layer.objects.active = mesh
-
-    bpy.ops.node.new_geometry_nodes_modifier()
-    geo_tree = mesh.modifiers.active.node_group
-    IN = geo_tree.nodes['Group Input']
-    OUT = geo_tree.nodes['Group Output']
-    MESH2POINT = geo_tree.nodes.new('GeometryNodeMeshToPoints')
-    MESH2POINT.location.x -= 100
-    MESH2POINT.inputs['Radius'].default_value = ptSize
-    MATERIAL = geo_tree.nodes.new('GeometryNodeSetMaterial')
-
-    geo_tree.links.new(IN.outputs['Geometry'], MESH2POINT.inputs['Mesh'])
-    geo_tree.links.new(MESH2POINT.outputs['Points'], MATERIAL.inputs['Geometry'])
-    geo_tree.links.new(MATERIAL.outputs['Geometry'], OUT.inputs['Geometry'])
-
-    # assign the material to point cloud
-    MATERIAL.inputs[2].default_value = mat
+    meshToPoints(mesh, ptSize, mat)

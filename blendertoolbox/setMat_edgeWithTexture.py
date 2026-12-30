@@ -12,6 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy, os
+from . initWireNode import initWireNode
+from . setMat_texture import textureExtension
+from . assignMaterial import assignMaterial
 
 def setMat_edgeWithTexture(mesh, edgeThickness, edgeRGBA, texturePath, textureHSVBC):
 
@@ -19,8 +22,7 @@ def setMat_edgeWithTexture(mesh, edgeThickness, edgeRGBA, texturePath, textureHS
 
 	# initialize material node graph
 	mat = bpy.data.materials.new('MeshMaterial')
-	mesh.data.materials.append(mat)
-	mesh.active_material = mat
+	assignMaterial(mesh, mat)
 	tree = mat.node_tree
 
 	# add edge wire rendering
@@ -29,10 +31,7 @@ def setMat_edgeWithTexture(mesh, edgeThickness, edgeRGBA, texturePath, textureHS
 	WIRE_RGB.location.x -= 200
 	WIRE_RGB.location.y -= 400
 
-	WIRE = tree.nodes.new(type="ShaderNodeWireframe")
-	WIRE.inputs[0].default_value = edgeThickness
-	WIRE.location.x -= 200
-	WIRE.location.y += 200
+	WIRE = initWireNode(tree, mesh, edgeThickness)
 
 	MIX = tree.nodes.new('ShaderNodeMix')
 	MIX.data_type = 'RGBA'
@@ -42,6 +41,7 @@ def setMat_edgeWithTexture(mesh, edgeThickness, edgeRGBA, texturePath, textureHS
 	TI = tree.nodes.new('ShaderNodeTexImage')
 	absTexturePath = os.path.abspath(texturePath)
 	TI.image = bpy.data.images.load(absTexturePath)
+	TI.extension = textureExtension(mesh)
 	TI.location.x -= 700
 
 	# set color using Hue/Saturation node

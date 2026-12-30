@@ -12,11 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+from . noOutline import noOutline
 
 def invisibleGround(location = (0,0,0), groundSize = 100, shadowBrightness = 0.7):
 	# initialize a ground for shadow
 	bpy.ops.mesh.primitive_plane_add(location = location, size = groundSize)
 	bpy.context.object.is_shadow_catcher = True
+	bpy.context.object.hide_render = bpy.context.scene.render.engine != 'CYCLES' # only cycles has shadow catchers
+	noOutline(bpy.context.object)
 
 	# # set material
 	ground = bpy.context.object

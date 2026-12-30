@@ -16,7 +16,13 @@ import numpy as np
 import math
 
 def createVectorFieldMesh(P, PN, thickness, length, location, rotation, scale):
-    # create a reference arroa mesh
+    P = np.asarray(P, dtype=float)
+    PN = np.asarray(PN, dtype=float)
+    hasDirection = np.linalg.norm(PN, axis=1) > 0 # no arrow for a zero vector
+    P = P[hasDirection]
+    PN = PN[hasDirection]
+
+    # create a reference arrow mesh
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(0, 0, 1))
     arrow_obj = bpy.context.object
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR', center = 'MEDIAN') # set the object origin to the bottom
@@ -31,32 +37,18 @@ def createVectorFieldMesh(P, PN, thickness, length, location, rotation, scale):
     arrow_obj.location = (1e5,1e5,1e5) # move it out of the scene
     bpy.ops.object.shade_smooth()
 
-    # create a triangle mesh for point cloud (V,F)
-    x = np.eye(3)[np.argmin(np.abs(PN), axis=1)] # for each vector, the axis that is least parallel to it
-    PN_normalized = PN / np.sqrt(np.sum(PN*PN,1))[:,None]
-    x -= np.sum(x*PN_normalized,1)[:,None] * PN_normalized 
-    x = x / np.sqrt(np.sum(x*x, 1))[:,None] * 1e-4
-    y =  np.cross(PN_normalized, x)
-    y = y / np.sqrt(np.sum(y*y, 1))[:,None] * 1e-3
-    V0 = P + 0.5 * x - np.sqrt(3)/4. * y
-    V1 = P + np.sqrt(3)/4. * y
-    V2 = P - 0.5 * x - np.sqrt(3)/4. * y
-    V = np.vstack((V0,V1,V2))
-    F = np.arange(V.shape[0]).reshape(3,-1).T
-
-    # set location  rotation scalig for he quad mesh
+    # create a mesh that has only the points, and store the vectors in an attribute
     bpy.ops.object.select_all(action = 'DESELECT')
-    mesh = bpy.data.meshes.new(name='point cloud quad mesh')
-    mesh.from_pydata(V,[],F)
-    mesh.update()
-    mesh.validate(verbose=True)
-    P_mesh = bpy.data.objects.new('point cloud quad mesh object', mesh)
+    mesh = bpy.data.meshes.new(name='vector field')
+    mesh.from_pydata(P,[],[])
+    mesh.attributes.new(name='vector', type='FLOAT_VECTOR', domain='POINT').data.foreach_set('vector', PN.ravel())
+    P_mesh = bpy.data.objects.new('vector field object', mesh)
     P_mesh.location = location
     P_mesh.rotation_euler[0] = rotation[0] / 180. * np.pi
     P_mesh.rotation_euler[1] = rotation[1] / 180. * np.pi
     P_mesh.rotation_euler[2] = rotation[2] / 180. * np.pi
     P_mesh.scale = scale
-    bpy.data.collections[0].objects.link(P_mesh)
+    bpy.context.scene.collection.objects.link(P_mesh)
     bpy.context.view_layer.update()
 
     # create geometry node for instancing
@@ -82,15 +74,12 @@ def createVectorFieldMesh(P, PN, thickness, length, location, rotation, scale):
     # assign to MOD
     MOD.node_group = group
 
-    NORMAL = group.nodes.new("GeometryNodeInputNormal")
-    NORMAL.location.x = -800
-    NORMAL.location.y = -200
+    VEC = group.nodes.new("GeometryNodeInputNamedAttribute")
+    VEC.data_type = "FLOAT_VECTOR"
+    VEC.inputs['Name'].default_value = 'vector'
+    VEC.location.x = -600
+    VEC.location.y = -200
 
-    SNS = group.nodes.new("GeometryNodeSampleNearestSurface")
-    SNS.data_type = "FLOAT_VECTOR"
-    SNS.location.x = -600
-    SNS.location.y = -200
-    
     ALIGN = group.nodes.new("FunctionNodeAlignRotationToVector")
     ALIGN.axis = "Z"
     ALIGN.location.x = -400
@@ -102,23 +91,15 @@ def createVectorFieldMesh(P, PN, thickness, length, location, rotation, scale):
     IN2PTS.inputs["Scale"].default_value[1] = thickness
     IN2PTS.inputs["Scale"].default_value[2] = length
 
-    MESH2PTS = group.nodes.new(type='GeometryNodeMeshToPoints')
-    MESH2PTS.mode = 'FACES'
-    MESH2PTS.location.x = -150
-
     OBJ = group.nodes.new("GeometryNodeObjectInfo")
     OBJ.inputs['Object'].default_value = arrow_obj
     # OBJ.transform_space = "RELATIVE"
     OBJ.location.x = -150
     OBJ.location.y = -200
 
-    group.links.new(IN.outputs[0], MESH2PTS.inputs['Mesh'])
-    group.links.new(IN.outputs[0], SNS.inputs['Mesh'])
-    group.links.new(NORMAL.outputs['Normal'], SNS.inputs['Value'])
-    group.links.new(SNS.outputs['Value'], ALIGN.inputs['Vector'])
-
+    group.links.new(VEC.outputs['Attribute'], ALIGN.inputs['Vector'])
     group.links.new(ALIGN.outputs['Rotation'], IN2PTS.inputs['Rotation'])
-    group.links.new(MESH2PTS.outputs['Points'], IN2PTS.inputs['Points'])
+    group.links.new(IN.outputs[0], IN2PTS.inputs['Points'])
     group.links.new(OBJ.outputs['Geometry'], IN2PTS.inputs['Instance'])
     group.links.new(IN2PTS.outputs[0], OUT.inputs[0])
 

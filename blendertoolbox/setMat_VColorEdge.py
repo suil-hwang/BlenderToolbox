@@ -12,11 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+from . initWireNode import initWireNode
+from . assignMaterial import assignMaterial
 
 def setMat_VColorEdge(mesh, meshVColor, edgeThickness, edgeColor):
 	mat = bpy.data.materials.new('MeshMaterial')
-	mesh.data.materials.append(mat)
-	mesh.active_material = mat
+	assignMaterial(mesh, mat)
 	tree = mat.node_tree
 
 	# read vertex attribute
@@ -44,10 +45,7 @@ def setMat_VColorEdge(mesh, meshVColor, edgeThickness, edgeColor):
 	tree.links.new(BCNode.outputs['Color'], tree.nodes['Principled BSDF'].inputs['Base Color'])
 
 	# add edge wire frame
-	wire = tree.nodes.new(type="ShaderNodeWireframe")
-	wire.inputs[0].default_value = edgeThickness
-	wire.location.x -= 600
-	wire.location.y += 200
+	wire = initWireNode(tree, mesh, edgeThickness)
 	mat_wire = tree.nodes.new(type="ShaderNodeBsdfDiffuse")
 	HSVNode = tree.nodes.new('ShaderNodeHueSaturation')
 	HSVNode.inputs['Color'].default_value = edgeColor.RGBA

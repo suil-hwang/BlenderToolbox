@@ -13,11 +13,11 @@
 # limitations under the License.
 import bpy
 import numpy as np
+from . assignMaterial import assignMaterial
 
 def setMat_monotone(mesh, meshColor, CList, silhouetteColor, shadowSize):
     mat = bpy.data.materials.new('MeshMaterial')
-    mesh.data.materials.append(mat)
-    mesh.active_material = mat
+    assignMaterial(mesh, mat)
     tree = mat.node_tree
 
     numColor = len(CList) # numColor >= 3

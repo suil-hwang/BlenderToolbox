@@ -16,11 +16,11 @@ import numpy as np
 
 # Inputs:
 #   pathRadius: radius of the circle camera path
-#   pathHeight: height of the circle camera path
+#   pathHeight: height of the circle camera path above lookAtPos
 #   lookAtPos: look at position
 #   focalLength: focal length of the camera
-#   duration: duration of the video (turing 360 degree)
-#   startAngle: staring angle of the camera (angle from x-axis)
+#   duration: number of frames for one turn (clockwise if you look from above)
+#   startAngle: starting angle of the camera (angle from x-axis)
 
 def setCameraPath(
 	pathRadius, pathHeight, lookAtPos, focalLength,\
@@ -46,6 +46,9 @@ def setCameraPath(
 	bpy.ops.object.camera_add(location = camPos, rotation = (np.pi/2, 0, 0)) # upright, so its Y axis points up
 	OBJ_camera = bpy.context.object
 	OBJ_camera.data.lens = focalLength
+	distance = np.hypot(pathRadius, pathHeight)
+	OBJ_camera.data.clip_start = min(0.1, distance / 30) # so that the camera also sees very small and very large scenes
+	OBJ_camera.data.clip_end = max(1000, 100 * distance)
 
 	# set camera to follow a path
 	OBJ_camera.select_set(True)
@@ -54,6 +57,8 @@ def setCameraPath(
 	bpy.ops.object.parent_set(type='FOLLOW')
 	bpy.ops.object.select_all(action='DESELECT')
 	OBJ_circle.data.path_duration = duration
+	path = OBJ_circle.data.animation_data.action.layers[0].strips[0].channelbags[0].fcurves.find('eval_time')
+	path.modifiers[0].coefficients = (-1, 1) # time = frame - 1, so that frame 1 is at the startAngle
 
 	# set camera lookAt: turn around the up axis first, and then tilt towards the target
 	turn = OBJ_camera.constraints.new(type='LOCKED_TRACK')

@@ -17,24 +17,19 @@ import numpy as np
 from . initColorNode import initColorNode
 
 def drawBoundaryLoop(mesh, r, bdColor, subdivision = 2):
+    bpy.context.view_layer.update() # otherwise matrix_world is out of date if the mesh was just moved
     nV = len(mesh.data.vertices)
     V = np.zeros((nV, 3), dtype = float)
     for ii in range(nV):
-        V[ii,:] = mesh.matrix_local.to_3x3() @ mesh.data.vertices[int(ii)].co
-        V[ii,0] += mesh.matrix_local[0][3]
-        V[ii,1] += mesh.matrix_local[1][3]
-        V[ii,2] += mesh.matrix_local[2][3]
+        V[ii,:] = mesh.matrix_world @ mesh.data.vertices[ii].co
 
-    nF = len(mesh.data.polygons)
-    F = np.zeros((nF, 3), dtype = int)
-    for ii in range(nF):
-        F[ii,:] = mesh.data.polygons[ii].vertices
-
-    halfE = np.concatenate((F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]), axis = 0)
-    halfE = np.sort(halfE)
+    # the boundary edges are the edges of exactly one face
+    halfE = np.array([key for face in mesh.data.polygons for key in face.edge_keys], dtype = int).reshape(-1, 2)
     E, counts = np.unique(halfE, return_counts=True, axis = 0)
     bEIdx = np.where(counts == 1)[0]
     bE = E[bEIdx,:]
+    if len(bE) == 0:
+        raise ValueError('Error in "drawBoundaryLoop": the mesh has no boundary')
 
     # Create bmesh 
     bdMesh = bpy.data.meshes.new('boundary') 
@@ -71,9 +66,9 @@ def drawBoundaryLoop(mesh, r, bdColor, subdivision = 2):
     # # subdivision
     level = subdivision
     bpy.context.view_layer.objects.active = bdObj
-    bpy.ops.object.modifier_add(type='SUBSURF')
-    bdObj.modifiers["Subdivision"].render_levels = level
-    bdObj.modifiers["Subdivision"].levels = level 
+    modifier = bdObj.modifiers.new('Subdivision', 'SUBSURF')
+    modifier.render_levels = level
+    modifier.levels = level 
     bdObj.data.bevel_depth = r
 
     # add material

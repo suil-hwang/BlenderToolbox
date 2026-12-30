@@ -14,13 +14,18 @@
 
 import bpy
 import numpy as np
+from . readNumpyMesh import checkVertices
 
 def setGraphMesh(V, E, location, rotation, scale):
     # =============================================================================
     # Create graph mesh from V and E
     # =============================================================================
+    checkVertices(V, 'setGraphMesh')
     mesh_data = bpy.data.meshes.new("GraphMesh")
     mesh_data.from_pydata(V, E, [])  # Empty list for faces as it's a graph
+    mesh_data.validate() # blender crashes if an edge has a wrong vertex index
+    if len(mesh_data.edges) != len(E):
+        print('WARNING: blender removed %d edges (a vertex index out of range, twice the same vertex or twice the same edge)' % (len(E) - len(mesh_data.edges)))
 
     obj = bpy.data.objects.new("GraphObject", mesh_data)
     bpy.context.collection.objects.link(obj)
@@ -34,4 +39,5 @@ def setGraphMesh(V, E, location, rotation, scale):
     angle = (x,y,z)
     obj.rotation_euler = angle
     obj.scale = scale
+    bpy.context.view_layer.update()
     return obj

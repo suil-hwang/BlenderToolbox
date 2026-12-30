@@ -12,11 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+from . assignMaterial import assignMaterial
 
 def setMat_singleColor(mesh, meshColor, AOStrength):
+	# AOStrength: 0 is the normal ambient occlusion, larger values make the creases darker
 	mat = bpy.data.materials.new('MeshMaterial')
-	mesh.data.materials.append(mat)
-	mesh.active_material = mat
+	assignMaterial(mesh, mat)
 	tree = mat.node_tree
 
 	# set principled BSDF

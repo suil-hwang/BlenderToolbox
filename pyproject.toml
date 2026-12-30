@@ -6,14 +6,19 @@ build-backend = "setuptools.build_meta"
 name = "blendertoolbox"
 version = "0.0.10"
 description = "Some Blender functions for rendering paper figures"
+readme = "README.md"
 authors = [{ name = "Hsueh-Ti Derek Liu", email = "hsuehtil@gmail.com" }]
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = "==3.13.*" # bpy 5.3.1 is only available for python 3.13
+dependencies = ["bpy~=5.3.1", "numpy"] # 5.3.1 or a later bug fix of 5.3
 classifiers = ["Programming Language :: Python :: 3.13"]
 
 [project.urls]
 Homepage = "https://github.com/HTDerekLiu/BlenderToolbox/"
 
 [tool.setuptools]
-packages = ["blendertoolbox"]
+packages = ["blendertoolbox", "blendertoolbox.shaders"] # shaders has no code, only the files for loadShader
+
+[tool.setuptools.package-data]
+"blendertoolbox.shaders" = ["*.blend", "reference.txt"]

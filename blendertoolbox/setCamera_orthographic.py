@@ -26,7 +26,9 @@ def setCamera_orthographic(camLocation, lookAtLocation, top, bottom, left, right
   bpy.ops.object.camera_add(location = camLocation)
   cam = bpy.context.object
   bpy.context.object.data.type = 'ORTHO'
-  cam.data.ortho_scale = abs(left-right)
+  cam.data.ortho_scale = max(abs(left-right), abs(top-bottom)) # blender fits the longer side of the image
+  cam.data.shift_x = (left + right) / 2 / cam.data.ortho_scale # the center of the window
+  cam.data.shift_y = (top + bottom) / 2 / cam.data.ortho_scale
   loc = mathutils.Vector(lookAtLocation)
   lookAt(cam, loc)
   return cam

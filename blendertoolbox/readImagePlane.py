@@ -45,6 +45,13 @@ def readImagePlane(imagePath, location, rotation_euler, radius, brightness):
 	EM.inputs[1].default_value = brightness
 
 	tree.links.new(TI.outputs['Color'], EM.inputs['Color'])
-	tree.links.new(EM.outputs[0], tree.nodes['Material Output'].inputs['Surface'])
+
+	# transparent parts of the image stay transparent
+	TRANS = tree.nodes.new('ShaderNodeBsdfTransparent')
+	MIX = tree.nodes.new('ShaderNodeMixShader')
+	tree.links.new(TI.outputs['Alpha'], MIX.inputs['Factor'])
+	tree.links.new(TRANS.outputs[0], MIX.inputs[1])
+	tree.links.new(EM.outputs[0], MIX.inputs[2])
+	tree.links.new(MIX.outputs[0], tree.nodes['Material Output'].inputs['Surface'])
 
 	return mesh

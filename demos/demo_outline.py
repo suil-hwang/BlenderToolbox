@@ -53,7 +53,7 @@ bt.setLight_ambient(color=(0.1,0.1,0.1,1))
 ## set gray shadow to completely white with a threshold 
 bt.shadowThreshold(alphaThreshold = 0.05, interpolationMode = 'CARDINAL')
 
-## draw outline aroung object
+## draw outline around object
 bt.drawOutline(thickness = 10.0, alpha = 0.85)
 
 ## save blender file so that you can adjust parameters in the UI

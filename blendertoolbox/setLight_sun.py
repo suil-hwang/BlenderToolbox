@@ -20,8 +20,7 @@ def setLight_sun(rotation_euler, strength, shadow_soft_size = 0.05):
 	z = rotation_euler[2] * 1.0 / 180.0 * np.pi 
 	angle = (x,y,z)
 	bpy.ops.object.light_add(type = 'SUN', rotation = angle)
-	lamp = bpy.data.lights['Sun']
+	lamp = bpy.context.object.data
 	lamp.angle = shadow_soft_size
-
-	lamp.node_tree.nodes["Emission"].inputs['Strength'].default_value = strength
+	lamp.energy = strength
 	return lamp

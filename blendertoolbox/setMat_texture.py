@@ -13,11 +13,12 @@
 # limitations under the License.
 import bpy
 import os
+import numpy as np
+from . assignMaterial import assignMaterial
 
 def setMat_texture(mesh, texturePath, meshColor, alpha= 1.0, colorspace_settting='sRGB'):
     mat = bpy.data.materials.new('MeshMaterial')
-    mesh.data.materials.append(mat)
-    mesh.active_material = mat
+    assignMaterial(mesh, mat)
     tree = mat.node_tree
 
     # set principled BSDF
@@ -30,6 +31,7 @@ def setMat_texture(mesh, texturePath, meshColor, alpha= 1.0, colorspace_settting
     absTexturePath = os.path.abspath(texturePath)
     TI.image = bpy.data.images.load(absTexturePath)
     TI.image.colorspace_settings.name = colorspace_settting
+    TI.extension = textureExtension(mesh)
 
     # set color using Hue/Saturation node
     HSVNode = tree.nodes.new('ShaderNodeHueSaturation')
@@ -45,3 +47,14 @@ def setMat_texture(mesh, texturePath, meshColor, alpha= 1.0, colorspace_settting
     tree.links.new(TI.outputs['Color'], HSVNode.inputs['Color'])
     tree.links.new(HSVNode.outputs['Color'], BCNode.inputs['Color'])
     tree.links.new(BCNode.outputs['Color'], PRI.inputs['Base Color'])
+
+def textureExtension(mesh):
+    # by default, blender repeats the image, so it mixes the first and the last pixels at the border of the image
+    # do not repeat it if all texture coordinates are between 0 and 1
+    for layer in getattr(mesh.data, 'uv_layers', []): # curves have none
+        if layer.active_render:
+            uv = np.zeros(2 * len(layer.uv), dtype=np.float32)
+            layer.uv.foreach_get('vector', uv)
+            if len(uv) > 0 and uv.min() > -1e-4 and uv.max() < 1 + 1e-4:
+                return 'EXTEND'
+    return 'REPEAT'

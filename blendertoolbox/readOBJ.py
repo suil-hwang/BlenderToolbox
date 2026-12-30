@@ -14,6 +14,7 @@
 import bpy
 import numpy as np
 import bmesh
+import sys
 
 def readOBJ(filePath, location, rotation_euler, scale):
 	x = rotation_euler[0] * 1.0 / 180.0 * np.pi 
@@ -30,6 +31,13 @@ def readOBJ(filePath, location, rotation_euler, scale):
 		after.append(bpy.data.objects[ii].name)
 	name = list(set(after) - set(prev))[0]
 	mesh = bpy.data.objects[name]
+	if 'Color' in mesh.data.color_attributes:
+		mesh.data.color_attributes['Color'].name = 'Col' # the materials use this name
+
+	with open(filePath, 'rb') as file:
+		nV = sum(line.split(None, 1)[:1] == [b'v'] for line in file)
+	if nV != len(mesh.data.vertices):
+		print('WARNING: %d vertices in %s belong to no face, so blender leaves them out and changes the vertex indices' % (nV - len(mesh.data.vertices), filePath), file=sys.stderr)
 
 	mesh.location = location
 	mesh.rotation_euler = angle

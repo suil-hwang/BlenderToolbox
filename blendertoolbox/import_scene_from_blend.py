@@ -12,9 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+import os
 
 def import_scene_from_blend(file_path):
-    with bpy.data.libraries.load(file_path, link=False) as (data_from, data_to):
+    with bpy.data.libraries.load(os.path.abspath(bpy.path.abspath(os.fspath(file_path))), link=False) as (data_from, data_to):
         data_to.materials = data_from.materials 
         data_to.objects = data_from.objects
     for obj in data_to.objects:

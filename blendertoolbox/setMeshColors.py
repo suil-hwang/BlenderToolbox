@@ -20,12 +20,13 @@ def setMeshColors(mesh_obj, C, type = None):
 
     Inputs
     mesh_obj: bpy.object of the mesh
-    C: |V|x3 (|F|x3) numpy array of vertex (face) colors, each row is a rgb color between [0,1]
+    C: |V|x3 (|F|x3) numpy array of vertex (face) colors, each row is a rgb color between [0,1], with the same numbers as in an image (the same numbers in "colorObj" give a paler color)
     type: a string of either "vertex" or "face" specifying the type of colors. One can also use None to let the program figure it out
 
     Outputs
     mesh_obj
     """
+    C = np.asarray(C)
     mesh = mesh_obj.data
     nV = len(mesh.vertices)
     nF = len(mesh.polygons)
@@ -39,7 +40,7 @@ def setMeshColors(mesh_obj, C, type = None):
             print('you did not specify color type in "setMeshColors", it guesses the color data is face colors')
             type = 'face' 
         else:
-            raise ValueError('Error in "setMeshColors": input color format must be eithe |V|x3 array of vertex colors or |F|x3 array of face colors')
+            raise ValueError('Error in "setMeshColors": input color format must be either |V|x3 array of vertex colors or |F|x3 array of face colors')
 
     # check input array size
     if type == 'vertex': # if vertex colors
@@ -52,6 +53,8 @@ def setMeshColors(mesh_obj, C, type = None):
         raise ValueError('type needs to be either "vertex" or "face" or None')
 
     # assigning vertex colors
+    if 'Col' in mesh.attributes: # replace the colors of the file or of an earlier call
+        mesh.attributes.remove(mesh.attributes['Col'])
     if type == 'vertex':
         color_layer = mesh.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER') 
         nF = len(mesh.polygons)

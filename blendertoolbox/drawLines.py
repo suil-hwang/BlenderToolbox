@@ -16,6 +16,10 @@ import math
 import numpy as np
 
 def drawLines(p1List, p2List, r, colorList = None):
+    p1List = np.asarray(p1List, dtype=float)
+    p2List = np.asarray(p2List, dtype=float)
+    if colorList is not None:
+        colorList = np.asarray(colorList)
     for ii in range(p1List.shape[0]): 
         p1 = p1List[ii,:]
         p2 = p2List[ii,:]
@@ -29,6 +33,8 @@ def drawLines(p1List, p2List, r, colorList = None):
         dy = y2 - y1
         dz = z2 - z1    
         dist = math.sqrt(dx**2 + dy**2 + dz**2)
+        if dist == 0: # both points are at the same location
+            continue
         bpy.ops.mesh.primitive_cylinder_add(
             radius = r, 
             depth = dist,

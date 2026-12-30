@@ -15,7 +15,8 @@ import bpy
 import math
 import numpy as np
 
-def drawEdgeSubset(mesh, E, r, edgeColor):
+def drawEdgeSubset(mesh, E, r, edgeColor): # r is the thickness (diameter) of the lines
+    E = np.asarray(E)
     bpy.ops.mesh.primitive_cylinder_add(radius = r, location = (1e10,1e10,1e10))
     cylinder = bpy.context.object
 
@@ -42,6 +43,8 @@ def drawEdgeSubset(mesh, E, r, edgeColor):
         dy = y2 - y1
         dz = z2 - z1    
         dist = math.sqrt(dx**2 + dy**2 + dz**2) 
+        if dist == 0: # both vertices are at the same location
+            continue
 
         # cylinder.duplicate
         # bpy.context.selected_objects.clear()

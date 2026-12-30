@@ -13,16 +13,15 @@
 # limitations under the License.
 import bpy
 from . initColorNode import initColorNode
+from . assignMaterial import assignMaterial
 
 def setMat_emission(mesh, meshColor, emission_strength):
 	mat = bpy.data.materials.new('MeshMaterial')
-	mesh.data.materials.append(mat)
-	mesh.active_material = mat
+	assignMaterial(mesh, mat)
 	tree = mat.node_tree
 
 	# set principled BSDF
-	tree.nodes["Principled BSDF"].inputs['Emission Color'].default_value = meshColor.RGBA # emission color
-	tree.nodes["Principled BSDF"].inputs['Emission Strength'].default_value = emission_strength # emission color
+	tree.nodes["Principled BSDF"].inputs['Emission Strength'].default_value = emission_strength
 
 
 	# set color using Hue/Saturation node
@@ -42,6 +41,7 @@ def setMat_emission(mesh, meshColor, emission_strength):
 	# link all the nodes
 	tree.links.new(HSVNode.outputs['Color'], BCNode.inputs['Color'])
 	tree.links.new(BCNode.outputs['Color'], tree.nodes['Principled BSDF'].inputs['Base Color'])
+	tree.links.new(BCNode.outputs['Color'], tree.nodes['Principled BSDF'].inputs['Emission Color'])
 
 	
 

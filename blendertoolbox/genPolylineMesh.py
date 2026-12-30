@@ -16,14 +16,12 @@ import bmesh
 import numpy as np
 from . initColorNode import initColorNode
 
-def genPolylineMesh(mesh, v_list, r, bdColor):
+def genPolylineMesh(mesh, v_list, r, bdColor, subdivision = 2): # subdivision = 0 keeps the corners of the line, larger numbers make them round
+    bpy.context.view_layer.update() # otherwise matrix_world is out of date if the mesh was just moved
     nV = len(mesh.data.vertices)
     V = np.zeros((nV, 3), dtype = float)
     for ii in range(nV):
-        V[ii,:] = mesh.matrix_local.to_3x3() @ mesh.data.vertices[int(ii)].co
-        V[ii,0] += mesh.matrix_local[0][3]
-        V[ii,1] += mesh.matrix_local[1][3]
-        V[ii,2] += mesh.matrix_local[2][3]
+        V[ii,:] = mesh.matrix_world @ mesh.data.vertices[ii].co
 
     # create a mesh
     bdMesh = bpy.data.meshes.new('boundary') 
@@ -56,11 +54,11 @@ def genPolylineMesh(mesh, v_list, r, bdColor):
     bpy.ops.object.convert(target='CURVE')
 
     # # subdivision
-    level = 2
+    level = subdivision
     bpy.context.view_layer.objects.active = bdObj
-    bpy.ops.object.modifier_add(type='SUBSURF')
-    bdObj.modifiers["Subdivision"].render_levels = level
-    bdObj.modifiers["Subdivision"].levels = level 
+    modifier = bdObj.modifiers.new('Subdivision', 'SUBSURF')
+    modifier.render_levels = level
+    modifier.levels = level 
     bdObj.data.bevel_depth = r
 
     # add material
@@ -76,3 +74,5 @@ def genPolylineMesh(mesh, v_list, r, bdColor):
     tree.nodes["Principled BSDF"].inputs['Roughness'].default_value = 0.7
     tree.nodes["Principled BSDF"].inputs['Sheen Tint'].default_value = [0, 0, 0, 1]
     tree.links.new(BCNode.outputs['Color'], tree.nodes['Principled BSDF'].inputs['Base Color'])
+
+    return bdObj

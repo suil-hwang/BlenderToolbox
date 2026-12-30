@@ -4,6 +4,8 @@ def setMat_graph(obj, node_size,  edge_thickness, node_color, edge_color, edge_r
     # =============================================================================
     # Add Geometry Nodes for edge thickness and node spheres
     # =============================================================================
+    if 'GraphViz' in obj.modifiers: # replace the graph of an earlier call
+        obj.modifiers.remove(obj.modifiers['GraphViz'])
     geo_mod = obj.modifiers.new(name="GraphViz", type='NODES')
 
     # Create geometry node tree
@@ -75,6 +77,7 @@ def setMat_graph(obj, node_size,  edge_thickness, node_color, edge_color, edge_r
     node_mat = create_material_from_colorObj("NodeMaterial", node_color, roughness=0.3)
 
     # Assign materials to object
+    obj.data.materials.clear()
     obj.data.materials.append(edge_mat)  # Index 0
     obj.data.materials.append(node_mat)  # Index 1
 

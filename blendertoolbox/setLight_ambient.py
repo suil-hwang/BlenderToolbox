@@ -14,4 +14,11 @@
 import bpy
 
 def setLight_ambient(color = (0,0,0,1)):
-	bpy.data.scenes[0].world.node_tree.nodes["Background"].inputs['Color'].default_value = color
+	bpy.context.scene.world = bpy.context.scene.world or bpy.data.worlds.new('World') # an empty file has none
+	tree = bpy.context.scene.world.node_tree
+	BG = next(node for node in tree.nodes if node.type == 'BACKGROUND' and node.name != 'Visible Background') # see set_background
+	if 'setLight_hdri' in tree.nodes: # the last call wins: remove the map
+		print('WARNING: the ambient color replaces the environment map of setLight_hdri')
+		tree.nodes.remove(tree.nodes['setLight_hdri'])
+		BG.inputs['Strength'].default_value = 1
+	BG.inputs['Color'].default_value = color

@@ -12,11 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+from . meshToPoints import meshToPoints
 
 def setMat_pointCloud(mesh, \
                 meshColor, \
                 ptSize, \
-                AOStrength = 0.0): 
+                AOStrength = 0.0): # 0 is the normal ambient occlusion, larger values make the creases darker
     # set the material of the point cloud (single color here)
     mat = bpy.data.materials.new('MeshMaterial')
     tree = mat.node_tree
@@ -59,22 +60,4 @@ def setMat_pointCloud(mesh, \
     tree.links.new(MIXRGB.outputs['Result'], tree.nodes['Principled BSDF'].inputs['Base Color'])
 
     # turn a mesh into point cloud using geometry node
-    mesh.select_set(True)
-    bpy.context.view_layer.objects.active = mesh
-
-    bpy.ops.node.new_geometry_nodes_modifier()
-    tree = mesh.modifiers.active.node_group
-
-    IN = tree.nodes['Group Input']
-    OUT = tree.nodes['Group Output']
-    MESH2POINT = tree.nodes.new('GeometryNodeMeshToPoints')
-    MESH2POINT.location.x -= 100
-    MESH2POINT.inputs['Radius'].default_value = ptSize
-    MATERIAL = tree.nodes.new('GeometryNodeSetMaterial')
-
-    tree.links.new(IN.outputs['Geometry'], MESH2POINT.inputs['Mesh'])
-    tree.links.new(MESH2POINT.outputs['Points'], MATERIAL.inputs['Geometry'])
-    tree.links.new(MATERIAL.outputs['Geometry'], OUT.inputs['Geometry'])
-
-    # assign the material to point cloud
-    MATERIAL.inputs[2].default_value = mat
+    meshToPoints(mesh, ptSize, mat)

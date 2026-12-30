@@ -13,9 +13,11 @@
 # limitations under the License.
 import bpy 
 
-def subdivision(mesh, level = 0):
+def subdivision(mesh, level = 0, keepCorners = False):
 	bpy.context.view_layer.objects.active = mesh
-	bpy.ops.object.modifier_add(type='SUBSURF')
-	mesh.modifiers["Subdivision"].render_levels = level # rendering subdivision level
-	mesh.modifiers["Subdivision"].levels = level # subdivision level in 3D view
+	modifier = mesh.modifiers.new('Subdivision', 'SUBSURF')
+	modifier.render_levels = level # rendering subdivision level
+	modifier.levels = level # subdivision level in 3D view
+	if keepCorners: # otherwise the corners of an open surface, such as a grid, become round
+		modifier.boundary_smooth = 'PRESERVE_CORNERS'
 

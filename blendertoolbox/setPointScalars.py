@@ -14,44 +14,32 @@
 import bpy
 import numpy as np
 from . colorMap import colorMap
+from . setPointColors import setPointColors
 
 def setPointScalars(mesh_obj, C, color_map_name = 'default'):
     """
     This function set per point colors of a point cloud with a numpy array of scalars
 
     Inputs
-    mesh_obj: bpy.object of the mesh
+    mesh_obj: bpy.object of the point cloud
     C: |V| numpy array of point scalars
     color_map_name: name of the color maps (see colorMap.py)
 
     Outputs
     mesh_obj
     """
-    """
-    This function set per vertex/face colors of a mesh with a numpy array of RGB colors (between 0 and 1)
-
-    Inputs
-    mesh_obj: bpy.object of the point cloud
-    C: |V|x3 numpy array of point colors, each row is a rgb color between [0,1]
-
-    Outputs
-    mesh_obj
-    """
+    C = np.asarray(C)
     mesh = mesh_obj.data
     nV = len(mesh.vertices)
 
-    # guess the type of colors
+    # check input array size
     if C.shape[0] != nV:
-        raise ValueError('Error in "setPointColors": input color format must be eithe |P|x3 array of point colors')
+        raise ValueError('Error in "setPointScalars": input scalar format must be a |P| array of point scalars')
 
     
     C_RGB = colorMap(C, color_map_name)
 
-    color_layer = mesh.attributes.new(name="Col", type='FLOAT_COLOR', domain='POINT')
-    for ii in range(nV):
-        color_layer.data[ii].color = (C_RGB[ii,0],C_RGB[ii,1],C_RGB[ii,2], 1.0)
-
-    return mesh_obj
+    return setPointColors(mesh_obj, C_RGB)
 
 
 

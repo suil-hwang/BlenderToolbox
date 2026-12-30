@@ -20,20 +20,23 @@ def setPointColors(mesh_obj, C):
 
     Inputs
     mesh_obj: bpy.object of the point cloud
-    C: |V|x3 numpy array of point colors, each row is a rgb color between [0,1]
+    C: |V|x3 numpy array of point colors, each row is a rgb color between [0,1], with the same numbers as in an image (the same numbers in "colorObj" give a paler color)
 
     Outputs
     mesh_obj
     """
+    C = np.asarray(C)
     mesh = mesh_obj.data
     nV = len(mesh.vertices)
 
     # guess the type of colors
     if C.shape[0] != nV:
-        raise ValueError('Error in "setPointColors": input color format must be eithe |P|x3 array of point colors')
+        raise ValueError('Error in "setPointColors": input color format must be a |P|x3 array of point colors')
 
+    if 'Col' in mesh.attributes: # replace the colors of the file or of an earlier call
+        mesh.attributes.remove(mesh.attributes['Col'])
     color_layer = mesh.attributes.new(name="Col", type='FLOAT_COLOR', domain='POINT')
     for ii in range(nV):
-        color_layer.data[ii].color = (C[ii,0],C[ii,1],C[ii,2], 1.0)
+        color_layer.data[ii].color_srgb = (C[ii,0],C[ii,1],C[ii,2], 1.0)
     
     return mesh_obj

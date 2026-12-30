@@ -12,15 +12,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+from . initWireNode import initWireNode
+from . assignMaterial import assignMaterial
 
 def setMat_edge(mesh, \
 				edgeThickness, \
 				edgeColor, \
 				meshColor = (0.7,0.7,0.7,1), \
-				AOStrength = 1.0):
+				AOStrength = 1.0): # 0 is the normal ambient occlusion, larger values make the creases darker
 	mat = bpy.data.materials.new('MeshMaterial')
-	mesh.data.materials.append(mat)
-	mesh.active_material = mat
+	assignMaterial(mesh, mat)
 	tree = mat.node_tree
 
 	# set principled BSDF
@@ -44,11 +45,7 @@ def setMat_edge(mesh, \
 	tree.links.new(MIXRGB.outputs['Result'], tree.nodes['Principled BSDF'].inputs['Base Color'])
 
 	# add edge wireframe
-	tree.nodes.new(type="ShaderNodeWireframe")
-	wire = tree.nodes[-1]
-	wire.inputs[0].default_value = edgeThickness
-	wire.location.x -= 200
-	wire.location.y -= 200
+	wire = initWireNode(tree, mesh, edgeThickness)
 	tree.nodes.new(type="ShaderNodeBsdfDiffuse")
 	mat_wire = tree.nodes[-1]
 	HSVNode = tree.nodes.new('ShaderNodeHueSaturation')

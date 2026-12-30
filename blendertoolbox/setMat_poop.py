@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import bpy
+from . assignMaterial import assignMaterial
 
 def setMat_poop(mesh, poopRGB1, poopRGB2, noiseScale, noiseDetail, noiseDistortion, brightness):
     mat = bpy.data.materials.new('MeshMaterial')
-    mesh.data.materials.append(mat)
-    mesh.active_material = mat
+    assignMaterial(mesh, mat)
     tree = mat.node_tree
 
     TN = tree.nodes.new('ShaderNodeTexNoise')
@@ -39,6 +39,10 @@ def setMat_poop(mesh, poopRGB1, poopRGB2, noiseScale, noiseDetail, noiseDistorti
     CR2.color_ramp.elements[0].color = poopRGB1
     CR2.color_ramp.elements[1].color = poopRGB2
     CR2.location.x -= 800
+
+    # the noise gives a few spots the second color and makes some spots glossy
+    tree.links.new(TN.outputs['Factor'], CR1.inputs['Factor'])
+    tree.links.new(TN.outputs['Factor'], CR2.inputs['Factor'])
 
     PRIN = tree.nodes["Principled BSDF"]
     PRIN.inputs["Specular IOR Level"].default_value = 0
